@@ -5,7 +5,7 @@
     <link>https://miorave.com/</link>
     <description>MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.</description>
     <language>ko</language>
-    <lastBuildDate>Thu, 24 Dec 2026 15:09:43 +0900</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 23:22:54 +0900</lastBuildDate>
     <atom:link href="https://miorave.com/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>2027년 5대 법정의무교육 총정리: 과태료·시간·대상 한눈에</title>
@@ -56,6 +56,19 @@
       <category>집청소어플</category>
       <category>하루청소</category>
       <category>미소청소</category>
+    </item>
+    <item>
+      <title>산업안전보건교육 비대면 실시간교육 인정 기준과 시간</title>
+      <link>https://miorave.com/posts/5/</link>
+      <guid isPermaLink="true">https://miorave.com/posts/5/</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0900</pubDate>
+      <description>산업안전보건교육은 집체·현장·인터넷 원격·비대면 실시간교육도 인정됩니다. 관리감독자 기준을 정리합니다.</description>
+      <category>법정의무교육</category>
+      <category>산업안전보건교육</category>
+      <category>비대면실시간교육</category>
+      <category>인터넷원격교육</category>
+      <category>관리감독자교육</category>
+      <category>스마트위드평생교육원</category>
     </item>
   </channel>
 </rss>
