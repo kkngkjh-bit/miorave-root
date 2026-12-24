@@ -227,6 +227,16 @@
 
     /* 글별 CTA 수동 입력 · 발행 방식(예약 발행) */
     .cta-custom{background:var(--surface-2);border:1px dashed var(--line-2);border-radius:12px;padding:12px 14px;margin:8px 0 4px}
+    .cta-more{margin-top:12px;border-top:1px dashed var(--line-2);padding-top:10px}
+    .cta-more>summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--sub);list-style:none;display:flex;align-items:center;gap:6px;padding:2px 0}
+    .cta-more>summary::-webkit-details-marker{display:none}
+    .cta-more>summary::before{content:"▸";display:inline-block;font-size:12px;color:var(--muted);transition:transform .15s}
+    .cta-more[open]>summary::before{transform:rotate(90deg)}
+    .cta-more[open]>summary{margin-bottom:10px;color:var(--ink)}
+    .cta-more .field{margin-bottom:12px}
+    .sum-opt{font-weight:600;color:var(--muted)}
+    .sum-auto{font-size:12px;color:var(--muted);font-weight:500;margin-top:5px;line-height:1.5}
+    .sum-auto.ok{color:var(--brand-dark)}
     /* 태그 칩(pill) 입력 */
     .tag-chip-input{display:flex;flex-wrap:wrap;align-items:center;gap:6px;border:1px solid var(--line-2);border-radius:10px;background:#fff;padding:6px 8px;min-height:46px;cursor:text}
     .tag-chip-input:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(3,199,90,.14)}
@@ -353,9 +363,9 @@
         <div class="hint">새 글은 기존 숫자 슬러그의 다음 번호로 자동 생성됩니다(다음 자동 번호 <strong id="slugNextHint">4</strong>). 직접 숫자나 영문·하이픈으로 바꾸셔도 됩니다. 발행 주소: <code>/posts/{슬러그}/</code></div>
       </div>
       <div class="field">
-        <label for="postSummary">요약 (검색 설명·카드 요약) *</label>
-        <textarea id="postSummary" rows="3" placeholder="글의 핵심을 2~3문장으로 적어주세요. 검색 결과와 카드에 표시됩니다." maxlength="300"></textarea>
-        <div class="counter" id="summaryCount">0자 · 권장 60~150자</div>
+        <label for="postSummary">요약 (검색 설명·카드 요약) <span class="sum-opt">— 선택</span></label>
+        <textarea id="postSummary" rows="2" placeholder="비워 두면 본문에서 자동 생성됩니다. 직접 입력하면 입력한 문구가 사용됩니다." maxlength="300"></textarea>
+        <div class="sum-auto" id="summaryAutoHint">비워 두면 본문에서 자동 생성 — <span id="summaryAutoPreview">본문을 입력하면 여기에 자동 요약이 표시됩니다.</span></div>
       </div>
       <label class="inline-check"><input type="checkbox" id="postFeatured"> 대표 글(홈 상단 큰 카드)로 표시</label>
     </div>
@@ -474,30 +484,33 @@
       <div class="card-title"><span class="num">3</span>CTA 박스 &amp; 발행</div>
       <label class="inline-check"><input type="checkbox" id="postCta" checked> 글 하단에 CTA 박스 넣기 <span style="font-weight:500;color:var(--muted)">— 기본은 사이트 설정의 CTA가 사용되고, 아래에서 이 글만의 문구·링크를 덮어쓸 수 있습니다.</span></label>
       <div class="cta-custom" id="ctaCustomFields" hidden>
-        <div class="hint" style="margin-bottom:8px">✏️ <strong>이 글에만 다르게 쓸 CTA 문구·링크(선택)</strong> — 비워둔 항목은 <code>site-config.json</code> 기본값이 그대로 들어갑니다. 입력한 항목만 글별로 바뀝니다.</div>
+        <div class="hint" style="margin-bottom:10px">✏️ <strong>이 글에만 다르게 쓸 CTA(선택)</strong> — 비워둔 항목은 <code>site-config.json</code> 기본값이 그대로 들어갑니다.</div>
         <div class="row cols-2">
+          <div class="field">
+            <label for="ctaBtn">버튼 문구</label>
+            <input type="text" id="ctaBtn" maxlength="80" placeholder="비우면 기본값">
+          </div>
+          <div class="field">
+            <label for="ctaUrl">링크 URL</label>
+            <input type="url" id="ctaUrl" placeholder="https://garew.me/t8hhy5pl6h" autocapitalize="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="hint" style="margin-top:-6px"><code>https://</code>로 시작하는 주소만 저장됩니다. 링크에는 항상 <code>rel="sponsored noopener noreferrer"</code>가 붙습니다.</div>
+        <details class="cta-more" id="ctaMore">
+          <summary id="ctaMoreSummary">세부 문구 수정 (선택)</summary>
           <div class="field">
             <label for="ctaKicker">상단 작은 라벨 (선택)</label>
             <input type="text" id="ctaKicker" maxlength="80" placeholder="비우면 기본값">
           </div>
           <div class="field">
-            <label for="ctaBtn">버튼 문구 (선택)</label>
-            <input type="text" id="ctaBtn" maxlength="80" placeholder="비우면 기본값">
+            <label for="ctaTitle">CTA 제목 (선택)</label>
+            <input type="text" id="ctaTitle" maxlength="140" placeholder="비우면 기본값">
           </div>
-        </div>
-        <div class="field">
-          <label for="ctaTitle">CTA 제목 (선택)</label>
-          <input type="text" id="ctaTitle" maxlength="140" placeholder="비우면 기본값">
-        </div>
-        <div class="field">
-          <label for="ctaDesc">설명 (선택)</label>
-          <textarea id="ctaDesc" rows="2" maxlength="300" placeholder="비우면 기본값"></textarea>
-        </div>
-        <div class="field" style="margin-bottom:0">
-          <label for="ctaUrl">링크 URL (선택)</label>
-          <input type="url" id="ctaUrl" placeholder="https://garew.me/t8hhy5pl6h" autocapitalize="off" spellcheck="false">
-          <div class="hint"><code>https://</code>로 시작하는 주소만 저장됩니다. 링크에는 항상 <code>rel="sponsored noopener noreferrer"</code>가 붙습니다.</div>
-        </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="ctaDesc">설명 (선택)</label>
+            <textarea id="ctaDesc" rows="2" maxlength="300" placeholder="비우면 기본값"></textarea>
+          </div>
+        </details>
       </div>
       <div class="hint" id="ctaPreviewHint"></div>
       <hr class="section-divider">
@@ -709,7 +722,7 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="/assets/site.js?v=20261224-cta3"></script>
+<script src="/assets/site.js?v=20261224-clean4"></script>
 <script>
 (function () {
   'use strict';
@@ -951,6 +964,11 @@
     $('ctaDesc').placeholder = base.description ? '기본: ' + base.description : '비우면 기본값';
     $('ctaBtn').placeholder = base.label ? '기본: ' + base.label : '비우면 기본값';
     $('ctaUrl').placeholder = base.url || 'https://garew.me/t8hhy5pl6h';
+    // 접힌 '세부 문구 수정'에 값이 있으면 몇 개 입력됐는지 라벨에 표시한다.
+    var advCount = 0;
+    ['ctaKicker', 'ctaTitle', 'ctaDesc'].forEach(function (id) { if ($(id) && String($(id).value || '').trim()) advCount++; });
+    var moreSum = $('ctaMoreSummary');
+    if (moreSum) moreSum.textContent = '세부 문구 수정 (선택)' + (advCount ? ' · 입력된 항목 ' + advCount + '개' : '');
   }
   function syncCtaUI() {
     $('ctaCustomFields').hidden = !$('postCta').checked;
@@ -1083,15 +1101,31 @@
     setPostTags([]);
     setBodyFormat('markdown');
     syncCtaUI();
-    updateSummaryCount();
+    updateSummaryUI();
     onBodyChanged();
   }
 
-  function updateSummaryCount() {
-    var len = $('postSummary').value.trim().length;
-    var el = $('summaryCount');
-    el.textContent = len + '자 · 권장 60~150자';
-    el.className = 'counter' + (len >= 60 && len <= 150 ? ' ok' : (len > 0 && (len < 60 || len > 150) ? ' warn' : ''));
+  function autoSummaryForBody() {
+    return M.autoSummary($('postBody').value, state.bodyFormat === 'html' ? 'html' : 'markdown');
+  }
+  // 요약은 선택 입력 — 비워 두면 본문에서 자동 생성된 요약을 한 줄로 미리 보여준다.
+  function updateSummaryUI() {
+    var prev = $('summaryAutoPreview');
+    var hint = $('summaryAutoHint');
+    if (!prev) return;
+    var typed = $('postSummary').value.trim();
+    var auto = autoSummaryForBody();
+    if (typed) {
+      var ok = typed.length >= 60 && typed.length <= 150;
+      prev.textContent = '직접 입력한 요약이 사용됩니다 (' + typed.length + '자' + (ok ? '' : ' · 권장 60~150자') + ')';
+      if (hint) hint.className = 'sum-auto';
+    } else if (auto) {
+      prev.textContent = auto + ' (' + auto.length + '자)';
+      if (hint) hint.className = 'sum-auto ok';
+    } else {
+      prev.textContent = '본문을 입력하면 여기에 자동 요약이 표시됩니다.';
+      if (hint) hint.className = 'sum-auto';
+    }
   }
 
   function estimateReadTime(body) {
@@ -1101,6 +1135,7 @@
   function onBodyChanged() {
     var body = $('postBody').value;
     $('bodyCount').textContent = body.replace(/\s/g, '').length.toLocaleString() + '자';
+    updateSummaryUI();
     clearTimeout(state.previewTimer);
     state.previewTimer = setTimeout(updatePreview, 120);
   }
@@ -1136,6 +1171,7 @@
       ? 'HTML 모드: <div>·<h2>·<table>·<style> 등 raw HTML을 그대로 입력/붙여넣을 수 있습니다. <script>는 저장·미리보기 시 제거됩니다.'
       : '마크다운 문법으로 작성합니다. HTML 모드에서는 태그를 그대로 입력·붙여넣을 수 있습니다.';
     $('postBody').placeholder = BODY_PLACEHOLDERS[state.bodyFormat];
+    updateSummaryUI();
     updatePreview();
   }
 
@@ -1277,14 +1313,15 @@
     var title = $('postTitle').value.trim();
     var slug = $('postSlug').value.trim().toLowerCase();
     var category = $('postCategory').value;
-    var summary = $('postSummary').value.trim();
+    var summaryTyped = $('postSummary').value.trim();
     var date = $('postDate').value || todayStr();
     var body = $('postBody').value.trim();
     if (!title) { toast('제목을 입력해 주세요.', 'warn'); $('postTitle').focus(); return null; }
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) { toast('슬러그는 영문 소문자·숫자·하이픈(-)만 사용할 수 있어요.', 'warn'); $('postSlug').focus(); return null; }
     if (!category) { toast('카테고리를 선택해 주세요.', 'warn'); return null; }
-    if (!summary) { toast('요약(검색 설명)을 입력해 주세요.', 'warn'); $('postSummary').focus(); return null; }
     if (!body) { toast('본문을 입력해 주세요.', 'warn'); $('postBody').focus(); return null; }
+    // 요약은 선택 — 비워 두면 본문에서 자동 생성한다.
+    var summary = summaryTyped || M.autoSummary(body, state.bodyFormat === 'html' ? 'html' : 'markdown') || title.slice(0, 140);
     var ctaErr = validateCtaOverride();
     if (ctaErr) { toast(ctaErr, 'warn'); $('ctaUrl').focus(); return null; }
     var scheduled = state.publishMode === 'scheduled';
@@ -1301,6 +1338,7 @@
       category: category,
       summary: summary,
       date: scheduled ? publishAt.slice(0, 10) : date,
+      summaryAuto: !summaryTyped ? true : undefined,
       updated: todayStr(),
       author: 'MIORAVE 편집부',
       featured: $('postFeatured').checked,
@@ -1337,6 +1375,13 @@
   }
 
   /* ---------------- 정적 HTML 생성 (관리자 발행용) ---------------- */
+  // 저장된 요약이 비어 있으면 본문에서 자동 요약을 만들어 항상 값이 있게 한다.
+  function postSummaryOf(post) {
+    var s = post && post.summary ? String(post.summary).trim() : '';
+    if (s) return s;
+    var auto = M.autoSummary(post && post.body, post && post.bodyFormat === 'html' ? 'html' : 'markdown');
+    return auto || String((post && post.title) || '');
+  }
   function jsHeader(cfg, currentCat) {
     var tabs = '<a class="cat-tab' + (!currentCat ? ' active' : '') + '" href="/">전체</a>' +
       (cfg.categories || []).map(function (c) {
@@ -1373,6 +1418,7 @@
   function buildArticleHtml(post, allPosts, opts) {
     opts = opts || {};
     var cfg = state.cfg || M.DEFAULT_CONFIG;
+    var summaryText = postSummaryOf(post);
     var canonical = 'https://miorave.com/posts/' + post.slug + '/';
     var catUrl = '/?cat=' + encodeURIComponent(post.category);
     var list = allPosts || state.posts || [];
@@ -1387,7 +1433,7 @@
     }
     var ld = {
       '@context': 'https://schema.org', '@type': 'Article',
-      'headline': post.title, 'description': post.summary,
+      'headline': post.title, 'description': summaryText,
       'datePublished': post.date, 'dateModified': post.updated || post.date,
       'author': { '@type': 'Organization', 'name': post.author || 'MIORAVE 편집부' },
       'publisher': { '@type': 'Organization', 'name': cfg.siteTitle || 'MIORAVE', 'url': 'https://miorave.com/' },
@@ -1424,18 +1470,18 @@
       '  <meta charset="utf-8">\n' +
       '  <meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '  <title>' + M.esc(post.title) + ' | MIORAVE</title>\n' +
-      '  <meta name="description" content="' + M.escapeAttr(post.summary) + '">\n' +
+      '  <meta name="description" content="' + M.escapeAttr(summaryText) + '">\n' +
       '  <meta name="' + 'google-adsense-' + 'account" content="' + M.escapeAttr(cfg.adsenseClient || 'ca-pub-8848891411119519') + '">\n' +
       '  <link rel="canonical" href="' + canonical + '">\n' +
       '  <meta property="og:type" content="article">\n' +
       '  <meta property="og:site_name" content="MIORAVE">\n' +
       '  <meta property="og:title" content="' + M.escapeAttr(post.title) + '">\n' +
-      '  <meta property="og:description" content="' + M.escapeAttr(post.summary) + '">\n' +
+      '  <meta property="og:description" content="' + M.escapeAttr(summaryText) + '">\n' +
       '  <meta property="og:url" content="' + canonical + '">\n' +
       '  <meta property="og:locale" content="ko_KR">\n' +
       '  <meta name="twitter:card" content="summary">\n' +
       '  <meta name="twitter:title" content="' + M.escapeAttr(post.title) + '">\n' +
-      '  <meta name="twitter:description" content="' + M.escapeAttr(post.summary) + '">\n' +
+      '  <meta name="twitter:description" content="' + M.escapeAttr(summaryText) + '">\n' +
       '  <meta property="article:published_time" content="' + post.date + '">\n' +
       '  <meta property="article:modified_time" content="' + (post.updated || post.date) + '">\n' +
       '  <meta property="article:section" content="' + M.escapeAttr(post.category) + '">\n' +
@@ -1443,7 +1489,7 @@
       '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
       '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap">\n' +
       '  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n' +
-      '  <link rel="stylesheet" href="/assets/style.css?v=20261224-style2">\n' +
+      '  <link rel="stylesheet" href="/assets/style.css?v=20261224-style3">\n' +
       '  <script async src="https://pagead2.googlesyndication.com/pagead/js/' + 'ads' + 'bygoogle.js?client=ca-pub-8848891411119519" crossorigin="anonymous"><\/script>\n' +
       '  <script type="application/ld+json">' + ldScript1 + '<\/script>\n' +
       '  <script type="application/ld+json">' + ldScript2 + '<\/script>\n' +
@@ -1464,7 +1510,7 @@
       '    </header>\n' +
       '    <div class="article-summary">\n' +
       '      <span class="sum-label">핵심 요약</span>\n' +
-      '      <p>' + M.esc(post.summary) + '</p>\n' +
+      '      <p>' + M.esc(summaryText) + '</p>\n' +
       '    </div>\n' +
       '    <div class="prose" id="articleBody">\n' + bodyHtml + '\n    </div>' + ctaHtml + '\n' +
       '    <footer class="article-foot">\n' +
@@ -1477,7 +1523,7 @@
       '  </article>\n' +
       '  <nav class="prevnext" aria-label="이전 글·다음 글">\n  ' + pn(prevPost, '← 이전 글', 'pn-prev') + '\n  ' + pn(nextPost, '다음 글 →', 'pn-next') + '\n</nav>\n' +
       '</div>\n' + jsFooter(cfg) + '\n' +
-      '<script src="/assets/site.js?v=20261224-cta3"><\/script>\n' +
+      '<script src="/assets/site.js?v=20261224-clean4"><\/script>\n' +
       '</body>\n</html>\n';
   }
   function buildSitemap(posts) {
@@ -1887,7 +1933,8 @@
         }
         $('postCategory').value = post.category || $('postCategory').value;
         $('postSlug').value = post.slug || slug;
-        $('postSummary').value = post.summary || '';
+        // 자동 생성된 요약이면 입력칸을 비워 두어 본문 수정 시 다시 자동 생성되게 한다.
+        $('postSummary').value = post.summaryAuto ? '' : (post.summary || '');
         $('postDate').value = post.date || todayStr();
         $('postFeatured').checked = !!post.featured;
         setPostTags(post.tags || []);
@@ -1913,7 +1960,7 @@
         state.editing = { originalSlug: slug, hasStaticPage: post.hasStaticPage !== false };
         state.slugTouched = true;
         updateEditBanner();
-        updateSummaryCount();
+        updateSummaryUI();
         onBodyChanged();
         updatePreview();
         switchTab('write');
@@ -1961,11 +2008,14 @@
     }
     var body = $('postBody').value.trim();
     var slug = $('postSlug').value.trim().toLowerCase() || 'preview';
+    var summaryTyped = $('postSummary').value.trim();
+    var summary = summaryTyped || M.autoSummary(body, state.bodyFormat === 'html' ? 'html' : 'markdown') || title.slice(0, 140);
     var post = {
       slug: slug,
       title: title,
       category: $('postCategory').value || ((state.cfg && state.cfg.categories && state.cfg.categories[0]) || ''),
-      summary: $('postSummary').value.trim(),
+      summary: summary,
+      summaryAuto: !summaryTyped ? true : undefined,
       date: scheduled ? publishAt.slice(0, 10) : ($('postDate').value || todayStr()),
       updated: todayStr(),
       author: 'MIORAVE 편집부',
@@ -2248,7 +2298,7 @@
       state.slugTouched = true;
       toast('다음 번호(' + $('postSlug').value + ')로 슬러그를 만들었습니다. 직접 고쳐도 됩니다.', 'ok');
     });
-    $('postSummary').addEventListener('input', updateSummaryCount);
+    $('postSummary').addEventListener('input', updateSummaryUI);
     // 태그 칩(pill) 입력
     $('postTagInput').addEventListener('input', onTagInput);
     $('postTagInput').addEventListener('keydown', onTagKeydown);

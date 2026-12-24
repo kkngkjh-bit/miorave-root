@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="/assets/style.css?v=20261224-style2">
+  <link rel="stylesheet" href="/assets/style.css?v=20261224-style3">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8848891411119519" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -57,7 +57,7 @@
     <p class="footer-note">MIORAVE는 법정의무교육·생활정보·지원금·혜택 등 일상과 사업장에 필요한 정보를 정리해 전하는 정보 매거진입니다. 일부 글에는 제휴·광고 링크가 포함될 수 있으며 본문과 광고는 구분해 표시합니다.<br>문의: <a href="mailto:kkngkjh@gmail.com" data-cfg="contactEmail">kkngkjh@gmail.com</a></p>
   </div>
 </footer>
-<script src="/assets/site.js?v=20261224-cta3"></script>
+<script src="/assets/site.js?v=20261224-clean4"></script>
 <script>
 (function () {
   var M = window.MIORAVE;
@@ -109,16 +109,18 @@
   function render(cfg, post) {
     if (!post || !post.slug) { showError('글을 읽을 수 없습니다', '글 데이터 형식이 올바르지 않습니다.'); return; }
     var url = 'https://miorave.com/post/?id=' + encodeURIComponent(post.slug);
+    // 요약이 비어 있는 글은 본문에서 자동 생성한 요약을 쓴다.
+    var summaryText = String(post.summary || '').trim() || M.autoSummary(post.body, post.bodyFormat === 'html' ? 'html' : 'markdown') || post.title || '';
     document.title = post.title + ' | MIORAVE';
-    setMeta('description', post.summary || '');
+    setMeta('description', summaryText);
     setOg('og:title', post.title);
-    setOg('og:description', post.summary || '');
+    setOg('og:description', summaryText);
     setOg('og:type', 'article');
     setOg('og:url', url);
     setCanonical(url);
     addLd({
       '@context': 'https://schema.org', '@type': 'Article',
-      'headline': post.title, 'description': post.summary || '',
+      'headline': post.title, 'description': summaryText,
       'datePublished': post.date, 'dateModified': post.updated || post.date,
       'articleSection': post.category || '',
       'author': { '@type': 'Organization', 'name': post.author || 'MIORAVE 편집부' },
@@ -138,7 +140,7 @@
           '<h1 class="article-title">' + M.esc(post.title) + '</h1>' +
           '<div class="article-meta"><span>' + M.esc(post.date || '') + '</span><span class="dot"></span><span>' + M.esc(post.author || 'MIORAVE 편집부') + '</span></div>' +
         '</header>' +
-        '<div class="article-summary"><span class="sum-label">핵심 요약</span><p>' + M.esc(post.summary || '') + '</p></div>' +
+        '<div class="article-summary"><span class="sum-label">핵심 요약</span><p>' + M.esc(summaryText) + '</p></div>' +
         '<div class="prose" id="articleBody">' + bodyHtml + '</div>' + cta +
         '<footer class="article-foot">' +
           '<div class="article-tags">' + tags + '</div>' +

@@ -287,7 +287,6 @@ main{padding-bottom:28px}
   font-weight:800;font-size:15px;padding:12px 22px;border-radius:12px;transition:filter .15s;
 }
 .cta-box .cta-btn:hover{filter:brightness(.94)}
-.cta-box .cta-note{display:block;margin-top:10px;font-size:12px;color:#5b7a68}
 
 /* 글 하단 */
 .article-foot{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
