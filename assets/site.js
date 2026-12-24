@@ -88,6 +88,8 @@
     } catch (e) {}
     return 'noopener noreferrer';
   }
+  // CTA 박스 링크는 어떤 주소든 항상 sponsored 표기를 유지한다.
+  var CTA_LINK_REL = 'sponsored noopener noreferrer';
 
   function catClass(category, categories) {
     var idx = (categories || []).indexOf(category);
@@ -299,16 +301,117 @@
     return (post && post.bodyFormat === 'html') ? sanitizeHtml(body) : mdToHtml(body);
   }
 
-  function ctaBoxHtml(cfg) {
-    var cta = (cfg && cfg.cta) || DEFAULT_CONFIG.cta;
+  /* ---------------- 글별 CTA 수동 입력(override) ---------------- */
+  var CTA_FIELDS = ['kicker', 'title', 'description', 'label', 'url'];
+  var CTA_FIELD_ALIASES = {
+    ctaKicker: 'kicker', ctaTitle: 'title', ctaDesc: 'description', ctaDescription: 'description',
+    desc: 'description', ctaBtn: 'label', ctaLabel: 'label', btn: 'label', button: 'label', ctaUrl: 'url'
+  };
+  // 입력된 값(비어 있지 않은 문자열)만 override로 인정한다. URL은 https://만 허용.
+  function normalizeCtaOverride(raw) {
+    var out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    for (var k in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) continue;
+      var field = CTA_FIELD_ALIASES[k] || (CTA_FIELDS.indexOf(k) >= 0 ? k : '');
+      if (!field) continue;
+      var v = raw[k];
+      if (typeof v !== 'string') continue;
+      v = v.trim();
+      if (!v) continue;
+      if (field === 'url' && !/^https:\/\//i.test(v)) continue;
+      out[field] = v;
+    }
+    return out;
+  }
+  function postCtaOverride(post) {
+    if (!post || typeof post !== 'object') return null;
+    var c = post.cta;
+    if (!c || typeof c !== 'object') return null;
+    var o = normalizeCtaOverride(c);
+    return Object.keys(o).length ? o : null;
+  }
+  function isCtaEnabled(post) {
+    if (!post || typeof post !== 'object') return true;
+    if (post.cta === false) return false;
+    if (post.cta && typeof post.cta === 'object' && post.cta.enabled === false) return false;
+    return true;
+  }
+  // site-config.json 기본 CTA 위에 글이 가진 override 값만 덮어쓴다.
+  function resolveCta(cfg, post) {
+    var base = (cfg && cfg.cta) || DEFAULT_CONFIG.cta;
+    var out = {
+      url: base.url || '', label: base.label || '', kicker: base.kicker || '',
+      title: base.title || '', description: base.description || ''
+    };
+    var o = postCtaOverride(post);
+    if (o) {
+      for (var k in o) { if (Object.prototype.hasOwnProperty.call(o, k)) out[k] = o[k]; }
+    }
+    return out;
+  }
+  function ctaBoxHtml(cfg, post) {
+    if (!isCtaEnabled(post)) return '';
+    var cta = resolveCta(cfg, post);
     if (!cta.url) return '';
-    return '<aside class="cta-box" aria-label="관련 안내">' +
+    var custom = postCtaOverride(post) ? ' data-cta-custom="1"' : '';
+    var href = /^https?:\/\//i.test(cta.url) ? cta.url : '#';
+    return '<aside class="cta-box" aria-label="관련 안내"' + custom + '>' +
       '<p class="cta-kicker" data-cfg="ctaKicker">' + esc(cta.kicker || '') + '</p>' +
       '<p class="cta-title" data-cfg="ctaTitle">' + esc(cta.title || '') + '</p>' +
       '<p class="cta-desc" data-cfg="ctaDesc">' + esc(cta.description || '') + '</p>' +
-      '<a class="cta-btn" data-cfg="ctaButton" href="' + escAttr(cta.url) + '" target="_blank" rel="' + linkRel(cta.url) + '">' + esc(cta.label || '자세히 보기') + ' →</a>' +
+      '<a class="cta-btn" data-cfg="ctaButton" href="' + escapeAttr(href) + '" target="_blank" rel="' + CTA_LINK_REL + '">' + esc(cta.label || '자세히 보기') + ' →</a>' +
       '<span class="cta-note">※ 외부 광고·제휴 링크를 포함한 안내입니다.</span>' +
       '</aside>';
+  }
+
+  /* ---------------- 예약 발행 필터 ---------------- */
+  // status가 scheduled이고 publishAt이 아직 미래면 목록·피드에서 숨긴다.
+  // 시각이 지나면 별도 빌드 없이도 자동으로 노출된다.
+  function publishTs(post) {
+    if (!post || typeof post !== 'object') return NaN;
+    if (post.status !== 'scheduled' || !post.publishAt) return NaN;
+    var t = Date.parse(String(post.publishAt));
+    return isNaN(t) ? NaN : t;
+  }
+  function isScheduledHidden(post, now) {
+    var t = publishTs(post);
+    if (isNaN(t)) return false;
+    return t > (now == null ? Date.now() : now);
+  }
+  function isPublished(post, now) { return !isScheduledHidden(post, now); }
+  function visiblePosts(list, now) {
+    return (list || []).filter(function (p) { return p && !isScheduledHidden(p, now); });
+  }
+
+  /* ---------------- KST 예약 시각 유틸 ---------------- */
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function utcPartsKst(ms) {
+    var d = new Date(ms + 9 * 3600 * 1000);
+    return { y: d.getUTCFullYear(), mo: d.getUTCMonth() + 1, d: d.getUTCDate(), h: d.getUTCHours(), mi: d.getUTCMinutes() };
+  }
+  // <input type="datetime-local"> 값(YYYY-MM-DDTHH:mm) → KST(+09:00) ISO 문자열
+  function kstInputToIso(v) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(String(v == null ? '' : v).trim());
+    if (!m) return '';
+    var iso = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00+09:00';
+    return isNaN(Date.parse(iso)) ? '' : iso;
+  }
+  // 저장된 ISO(publishAt) → datetime-local 값(YYYY-MM-DDTHH:mm, KST 기준)
+  function isoToKstInput(iso) {
+    var s = String(iso == null ? '' : iso).trim();
+    if (!s) return '';
+    var m = /^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/.exec(s);
+    if (m && /\+09:?00$/.test(s)) return m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5];
+    if (m && !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(s)) return m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5];
+    var t = Date.parse(s);
+    if (isNaN(t)) return m ? m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] : '';
+    var p = utcPartsKst(t);
+    return p.y + '-' + pad2(p.mo) + '-' + pad2(p.d) + 'T' + pad2(p.h) + ':' + pad2(p.mi);
+  }
+  function fmtKstDateTime(iso) {
+    var v = isoToKstInput(iso);
+    return v ? v.replace('T', ' ').slice(0, 16) : '';
   }
 
   /* ---------------- 사이트 설정 동적 반영 ---------------- */
@@ -359,16 +462,18 @@
       }).join('');
     });
 
-    // CTA
+    // CTA (글별 수동 입력으로 만들어진 상자(data-cta-custom)는 건드리지 않는다)
     var cta = cfg.cta || DEFAULT_CONFIG.cta;
-    document.querySelectorAll('[data-cfg="ctaKicker"]').forEach(function (el) { el.textContent = cta.kicker || ''; });
-    document.querySelectorAll('[data-cfg="ctaTitle"]').forEach(function (el) { el.textContent = cta.title || ''; });
-    document.querySelectorAll('[data-cfg="ctaDesc"]').forEach(function (el) { el.textContent = cta.description || ''; });
+    function inCustomCta(el) { return !!(el.closest && el.closest('[data-cta-custom]')); }
+    document.querySelectorAll('[data-cfg="ctaKicker"]').forEach(function (el) { if (inCustomCta(el)) return; el.textContent = cta.kicker || ''; });
+    document.querySelectorAll('[data-cfg="ctaTitle"]').forEach(function (el) { if (inCustomCta(el)) return; el.textContent = cta.title || ''; });
+    document.querySelectorAll('[data-cfg="ctaDesc"]').forEach(function (el) { if (inCustomCta(el)) return; el.textContent = cta.description || ''; });
     document.querySelectorAll('[data-cfg="ctaButton"]').forEach(function (el) {
+      if (inCustomCta(el)) return;
       if (el.tagName === 'A') {
         el.href = cta.url || '#';
         el.setAttribute('target', '_blank');
-        el.setAttribute('rel', linkRel(cta.url));
+        el.setAttribute('rel', CTA_LINK_REL);
         el.textContent = (cta.label || '자세히 보기') + ' →';
       } else {
         el.textContent = cta.label || '자세히 보기';
@@ -425,6 +530,18 @@
     sanitizeInlineStyle: sanitizeInlineStyle,
     bodyToHtml: bodyToHtml,
     ctaBoxHtml: ctaBoxHtml,
+    resolveCta: resolveCta,
+    postCtaOverride: postCtaOverride,
+    normalizeCtaOverride: normalizeCtaOverride,
+    isCtaEnabled: isCtaEnabled,
+    CTA_LINK_REL: CTA_LINK_REL,
+    publishTs: publishTs,
+    isScheduledHidden: isScheduledHidden,
+    isPublished: isPublished,
+    visiblePosts: visiblePosts,
+    kstInputToIso: kstInputToIso,
+    isoToKstInput: isoToKstInput,
+    fmtKstDateTime: fmtKstDateTime,
     fmtDate: fmtDate,
     readTimeOf: readTimeOf,
     postHref: postHref
