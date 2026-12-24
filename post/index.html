@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko" data-miorave-auto-config>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>글 보기 | MIORAVE</title>
+  <meta name="description" content="MIORAVE 글 보기 페이지입니다.">
+  <meta name="google-adsense-account" content="ca-pub-8848891411119519">
+  <link rel="canonical" href="https://miorave.com/post/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MIORAVE">
+  <meta property="og:title" content="글 보기 | MIORAVE">
+  <meta property="og:description" content="MIORAVE 글 보기 페이지입니다.">
+  <meta property="og:url" content="https://miorave.com/post/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="글 보기 | MIORAVE">
+  <meta name="twitter:description" content="MIORAVE 글 보기 페이지입니다.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8848891411119519" crossorigin="anonymous"></script>
+</head>
+<body>
+<div id="noticeBanner" class="notice-banner" hidden></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/" data-cfg="siteTitle">MIORAVE</a>
+    <nav class="cat-tabs" data-cfg="categoryTabs" data-current="" aria-label="카테고리"><a class="cat-tab active" href="/">전체</a><a class="cat-tab" href="/?cat=%EB%B2%95%EC%A0%95%EC%9D%98%EB%AC%B4%EA%B5%90%EC%9C%A1">법정의무교육</a><a class="cat-tab" href="/?cat=%EC%83%9D%ED%99%9C%EC%A0%95%EB%B3%B4">생활정보</a><a class="cat-tab" href="/?cat=%EC%A7%80%EC%9B%90%EA%B8%88%C2%B7%ED%98%9C%ED%83%9D">지원금·혜택</a></nav>
+    <div class="header-actions">
+      <form class="search-box" id="searchForm" action="/" method="get" role="search">
+        <input type="search" name="q" id="searchInput" placeholder="검색어를 입력하세요" aria-label="글 검색" autocomplete="off">
+        <button type="submit" aria-label="검색">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        </button>
+      </form>
+      <a class="write-btn" href="/admin/" title="글쓰기 관리자 화면">글쓰기</a>
+    </div>
+  </div>
+</header>
+<div class="article-wrap" id="viewerWrap">
+  <div class="viewer-state" id="viewerState"><strong>글을 불러오는 중입니다</strong>잠시만 기다려 주세요.</div>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <span>© 2026 <span data-cfg="siteTitle">MIORAVE</span> · miorave.com</span>
+      <nav class="footer-links" aria-label="사이트 정보">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/contact/">문의</a>
+        <a href="/ads.txt">ads.txt</a>
+      </nav>
+    </div>
+    <p class="footer-note">MIORAVE는 법정의무교육·생활정보·지원금·혜택 등 일상과 사업장에 필요한 정보를 정리해 전하는 정보 매거진입니다. 일부 글에는 제휴·광고 링크가 포함될 수 있으며 본문과 광고는 구분해 표시합니다.<br>문의: <a href="mailto:kkngkjh@gmail.com" data-cfg="contactEmail">kkngkjh@gmail.com</a></p>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  var M = window.MIORAVE;
+  var params = new URLSearchParams(location.search);
+  var slug = (params.get('id') || '').trim();
+  var wrap = document.getElementById('viewerWrap');
+
+  function showError(title, msg) {
+    wrap.innerHTML = '<div class="viewer-state"><strong>' + M.esc(title) + '</strong><p>' + M.esc(msg) + '</p><p><a href="/">MIORAVE 홈으로 돌아가기</a></p></div>';
+  }
+  function setMeta(name, content) {
+    var el = document.querySelector('meta[name="' + name + '"]');
+    if (!el) { el = document.createElement('meta'); el.setAttribute('name', name); document.head.appendChild(el); }
+    el.setAttribute('content', content || '');
+  }
+  function setOg(prop, content) {
+    var el = document.querySelector('meta[property="' + prop + '"]');
+    if (!el) { el = document.createElement('meta'); el.setAttribute('property', prop); document.head.appendChild(el); }
+    el.setAttribute('content', content || '');
+  }
+  function setCanonical(href) {
+    var el = document.querySelector('link[rel="canonical"]');
+    if (!el) { el = document.createElement('link'); el.setAttribute('rel', 'canonical'); document.head.appendChild(el); }
+    el.setAttribute('href', href);
+  }
+  function addLd(obj) {
+    var s = document.createElement('script');
+    s.type = 'application/ld+json';
+    s.textContent = JSON.stringify(obj);
+    document.head.appendChild(s);
+  }
+
+  if (!slug) {
+    showError('글 주소가 올바르지 않습니다', '주소에 ?id=글슬러그가 포함되어야 합니다.');
+    return;
+  }
+
+  Promise.all([
+    M.fetchConfig(),
+    fetch('/posts/data/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' })
+  ]).then(function (res) {
+    var cfg = res[0], r = res[1];
+    if (!r.ok) throw new Error('notfound');
+    return r.json().then(function (post) { render(cfg, post); });
+  }).catch(function () {
+    showError('글을 찾을 수 없습니다', "요청하신 글('" + slug + "')이 존재하지 않거나 삭제되었습니다.");
+  });
+
+  function render(cfg, post) {
+    if (!post || !post.slug) { showError('글을 읽을 수 없습니다', '글 데이터 형식이 올바르지 않습니다.'); return; }
+    var url = 'https://miorave.com/post/?id=' + encodeURIComponent(post.slug);
+    document.title = post.title + ' | MIORAVE';
+    setMeta('description', post.summary || '');
+    setOg('og:title', post.title);
+    setOg('og:description', post.summary || '');
+    setOg('og:type', 'article');
+    setOg('og:url', url);
+    setCanonical(url);
+    addLd({
+      '@context': 'https://schema.org', '@type': 'Article',
+      'headline': post.title, 'description': post.summary || '',
+      'datePublished': post.date, 'dateModified': post.updated || post.date,
+      'articleSection': post.category || '',
+      'author': { '@type': 'Organization', 'name': post.author || 'MIORAVE 편집부' },
+      'publisher': { '@type': 'Organization', 'name': cfg.siteTitle || 'MIORAVE', 'url': 'https://miorave.com/' },
+      'mainEntityOfPage': { '@type': 'WebPage', '@id': url },
+      'inLanguage': 'ko-KR'
+    });
+    var catUrl = '/?cat=' + encodeURIComponent(post.category || '');
+    var bodyHtml = M.mdToHtml(post.body || '');
+    var cta = post.cta === false ? '' : M.ctaBoxHtml(cfg);
+    var tags = (post.tags || []).map(function (t) { return '<span class="tag-chip">#' + M.esc(t) + '</span>'; }).join('');
+    var rt = post.readTime || M.readTimeOf(post);
+    wrap.innerHTML =
+      '<nav class="breadcrumb" aria-label="현재 위치"><a href="/">홈</a><span class="sep">›</span><a href="' + catUrl + '">' + M.esc(post.category || '') + '</a><span class="sep">›</span><span>' + M.esc(post.title) + '</span></nav>' +
+      '<article class="article-card">' +
+        '<header class="article-head">' +
+          '<a class="article-cat" href="' + catUrl + '">' + M.esc(post.category || '') + '</a>' +
+          '<h1 class="article-title">' + M.esc(post.title) + '</h1>' +
+          '<div class="article-meta"><span>' + M.esc(post.date || '') + '</span><span class="dot"></span><span>읽는 시간 ' + rt + '분</span><span class="dot"></span><span>' + M.esc(post.author || 'MIORAVE 편집부') + '</span></div>' +
+        '</header>' +
+        '<div class="article-summary"><span class="sum-label">핵심 요약</span><p>' + M.esc(post.summary || '') + '</p></div>' +
+        '<div class="prose" id="articleBody">' + bodyHtml + '</div>' + cta +
+        '<footer class="article-foot">' +
+          '<div class="article-tags">' + tags + '</div>' +
+          '<div class="article-actions">' +
+            '<button type="button" class="btn-outline" data-copy-url="' + M.escapeAttr(url) + '">🔗 URL 복사</button>' +
+            '<a class="btn-outline" href="' + catUrl + '">같은 카테고리 글 보기</a>' +
+          '</div>' +
+        '</footer>' +
+      '</article>';
+    M.applyConfig(cfg);
+  }
+})();
+</script>
+</body>
+</html>

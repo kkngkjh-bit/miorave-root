@@ -1,0 +1,70 @@
+{
+  "siteTitle": "MIORAVE",
+  "siteSubtitle": "생활에 필요한 정보를 한곳에서",
+  "siteDescription": "MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.",
+  "notice": {
+    "enabled": false,
+    "text": "",
+    "linkText": "",
+    "linkUrl": ""
+  },
+  "categories": [
+    "법정의무교육",
+    "생활정보",
+    "지원금·혜택"
+  ],
+  "cta": {
+    "url": "https://garew.me/t8hhy5pl6h",
+    "label": "스마트위드평생교육원 안내 보기",
+    "kicker": "법정의무교육 준비가 필요하다면",
+    "title": "스마트위드평생교육원에서 사업장에 맞는 교육을 안내받아 보세요",
+    "description": "교육 대상·시간·증빙까지 헷갈리는 법정의무교육, 사업장 상황에 맞는 과정과 일정을 무료로 상담해 볼 수 있습니다."
+  },
+  "familySites": [
+    {
+      "name": "ONDO 온도",
+      "tag": "이사 · 생활",
+      "desc": "포장이사·용달과 생활 이야기를 다루는 사이트입니다. 이사를 준비할 때 궁금한 질문에 답하는 글을 모았습니다.",
+      "url": "https://ondo.miorave.com/",
+      "host": "ondo.miorave.com"
+    },
+    {
+      "name": "ADGER",
+      "tag": "생활 정보",
+      "desc": "생활에 필요한 정보를 차분하게 정리한 글 아카이브입니다. 주제별로 최신 글을 읽어볼 수 있습니다.",
+      "url": "https://adger.miorave.com/",
+      "host": "adger.miorave.com"
+    },
+    {
+      "name": "인사이트비츠",
+      "tag": "교육 · 생활 · 여행",
+      "desc": "교육·생활·여행 등 다양한 분야에서 필요한 정보를 찾아 읽는 사이트입니다.",
+      "url": "https://insite.miorave.com/",
+      "host": "insite.miorave.com"
+    },
+    {
+      "name": "DAZOOM",
+      "tag": "생활 · 교육 · 여행",
+      "desc": "생활·교육·여행 등 필요한 정보를 주제별로 모아 읽는 사이트입니다.",
+      "url": "https://dazoom.miorave.com/",
+      "host": "dazoom.miorave.com"
+    },
+    {
+      "name": "NEXORA",
+      "tag": "생활 · 교육 · 비교 · 지원제도",
+      "desc": "생활·교육·비교·지원제도 등 필요한 정보를 주제별로 정리해 읽는 사이트입니다.",
+      "url": "https://nexora.miorave.com/",
+      "host": "nexora.miorave.com"
+    }
+  ],
+  "contactEmail": "kkngkjh@gmail.com",
+  "adsenseClient": "ca-pub-8848891411119519",
+  "github": {
+    "owner": "kkngkjh-bit",
+    "repo": "miorave-root",
+    "branches": [
+      "gh-pages",
+      "main"
+    ]
+  }
+}

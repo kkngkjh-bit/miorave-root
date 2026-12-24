@@ -1,0 +1,379 @@
+/* =========================================================
+   MIORAVE Magazine — shared client script
+   - site-config.json 로드 후 공지/카테고리/패밀리/CTA/문의 이메일을 동적 반영
+   - 마크다운 → HTML 렌더러 (관리자 미리보기·동적 글 뷰어·글 목록 공용)
+   ========================================================= */
+(function () {
+  'use strict';
+
+  var DEFAULT_CONFIG = {
+    siteTitle: 'MIORAVE',
+    siteSubtitle: '생활에 필요한 정보를 한곳에서',
+    siteDescription: 'MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.',
+    notice: { enabled: false, text: '', linkText: '', linkUrl: '' },
+    categories: ['법정의무교육', '생활정보', '지원금·혜택'],
+    cta: {
+      url: 'https://garew.me/t8hhy5pl6h',
+      label: '스마트위드평생교육원 안내 보기',
+      kicker: '법정의무교육 준비가 필요하다면',
+      title: '스마트위드평생교육원에서 사업장에 맞는 교육을 안내받아 보세요',
+      description: '교육 대상·시간·증빙까지 헷갈리는 법정의무교육, 사업장 상황에 맞는 과정과 일정을 무료로 상담해 볼 수 있습니다.'
+    },
+    familySites: [
+      { name: 'ONDO 온도', tag: '이사 · 생활', desc: '포장이사·용달과 생활 이야기를 다루는 사이트입니다.', url: 'https://ondo.miorave.com/', host: 'ondo.miorave.com' },
+      { name: 'ADGER', tag: '생활 정보', desc: '생활에 필요한 정보를 차분하게 정리한 글 아카이브입니다.', url: 'https://adger.miorave.com/', host: 'adger.miorave.com' },
+      { name: '인사이트비츠', tag: '교육 · 생활 · 여행', desc: '교육·생활·여행 등 다양한 분야의 정보를 찾아 읽는 사이트입니다.', url: 'https://insite.miorave.com/', host: 'insite.miorave.com' },
+      { name: 'DAZOOM', tag: '생활 · 교육 · 여행', desc: '생활·교육·여행 등 필요한 정보를 주제별로 모아 읽는 사이트입니다.', url: 'https://dazoom.miorave.com/', host: 'dazoom.miorave.com' },
+      { name: 'NEXORA', tag: '생활 · 교육 · 비교 · 지원제도', desc: '생활·교육·비교·지원제도 등 필요한 정보를 주제별로 정리한 사이트입니다.', url: 'https://nexora.miorave.com/', host: 'nexora.miorave.com' }
+    ],
+    contactEmail: 'kkngkjh@gmail.com',
+    adsenseClient: 'ca-pub-8848891411119519',
+    github: { owner: 'kkngkjh-bit', repo: 'miorave-root', branches: ['gh-pages', 'main'] }
+  };
+
+  var configCache = null;
+
+  function fetchConfig(force) {
+    if (configCache && !force) return Promise.resolve(configCache);
+    return fetch('/site-config.json', { cache: 'no-store' })
+      .then(function (res) {
+        if (!res.ok) throw new Error('site-config.json ' + res.status);
+        return res.json();
+      })
+      .then(function (cfg) {
+        configCache = mergeConfig(DEFAULT_CONFIG, cfg || {});
+        return configCache;
+      })
+      .catch(function () {
+        configCache = mergeConfig(DEFAULT_CONFIG, {});
+        return configCache;
+      });
+  }
+
+  function mergeConfig(base, over) {
+    var out = {};
+    for (var k in base) out[k] = base[k];
+    for (var k2 in over) {
+      if (over[k2] !== undefined && over[k2] !== null) out[k2] = over[k2];
+    }
+    out.notice = Object.assign({}, base.notice, over.notice || {});
+    out.cta = Object.assign({}, base.cta, over.cta || {});
+    out.github = Object.assign({}, base.github, over.github || {});
+    if (!Array.isArray(out.categories) || !out.categories.length) out.categories = base.categories.slice();
+    if (!Array.isArray(out.familySites) || !out.familySites.length) out.familySites = base.familySites.slice();
+    return out;
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function isExternalUrl(url) {
+    return /^https?:\/\//i.test(url || '');
+  }
+
+  function safeUrl(url) {
+    var u = String(url || '').trim();
+    if (/^(https?:\/\/|mailto:|\/)/i.test(u)) return u;
+    return '#';
+  }
+
+  function linkRel(url) {
+    if (!/^https?:\/\//i.test(url)) return '';
+    try {
+      var host = new URL(url).hostname.toLowerCase();
+      if (host === 'garew.me' || host.slice(-9) === '.garew.me') return 'sponsored noopener noreferrer';
+    } catch (e) {}
+    return 'noopener noreferrer';
+  }
+
+  function catClass(category, categories) {
+    var idx = (categories || []).indexOf(category);
+    if (idx < 0) idx = 0;
+    return 'cat-' + (idx % 6);
+  }
+
+  function escapeAttr(s) { return esc(s).replace(/\n/g, ' '); }
+
+  /* ---------------- Markdown → HTML ---------------- */
+  function inlineMd(text) {
+    var s = esc(text);
+    s = s.replace(/`([^`]+)`/g, function (m, c) { return '<code>' + c + '</code>'; });
+    s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^\s)]+)\)/g, function (m, label, url) {
+      var ext = /^https?:\/\//i.test(url);
+      var rel = linkRel(url);
+      return '<a href="' + url + '"' + (ext ? ' target="_blank"' : '') + (rel ? ' rel="' + rel + '"' : '') + '>' + label + '</a>';
+    });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    return s;
+  }
+
+  function isTableSep(l) {
+    return /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/.test(l);
+  }
+
+  function slugifyAttr(text) {
+    return String(text || '').toLowerCase().replace(/[^\w\uac00-\ud7af]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+  }
+
+  function mdToHtml(md) {
+    if (!md) return '';
+    var lines = String(md).replace(/\r\n?/g, '\n').split('\n');
+    var out = [];
+    var i = 0;
+    while (i < lines.length) {
+      var line = lines[i];
+      if (!line.trim()) { i++; continue; }
+
+      // code fence
+      if (/^```/.test(line.trim())) {
+        i++;
+        var buf = [];
+        while (i < lines.length && !/^```/.test(lines[i].trim())) { buf.push(lines[i]); i++; }
+        i++;
+        out.push('<pre><code>' + esc(buf.join('\n')) + '</code></pre>');
+        continue;
+      }
+      // hr
+      if (/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(line)) { out.push('<hr>'); i++; continue; }
+      // heading
+      var hm = line.match(/^(#{1,4})\s+(.+)$/);
+      if (hm) {
+        var lvl = Math.min(4, Math.max(2, hm[1].length));
+        var id = slugifyAttr(hm[2]);
+        out.push('<h' + lvl + (id ? ' id="' + id + '"' : '') + '>' + inlineMd(hm[2].trim()) + '</h' + lvl + '>');
+        i++; continue;
+      }
+      // blockquote
+      if (/^\s*>\s?/.test(line)) {
+        var qb = [];
+        while (i < lines.length && /^\s*>\s?/.test(lines[i])) { qb.push(lines[i].replace(/^\s*>\s?/, '')); i++; }
+        out.push('<blockquote>' + mdToHtml(qb.join('\n')) + '</blockquote>');
+        continue;
+      }
+      // table
+      if (line.indexOf('|') >= 0 && i + 1 < lines.length && isTableSep(lines[i + 1])) {
+        var splitRow = function (r) {
+          return r.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(function (c) { return c.trim(); });
+        };
+        var head = splitRow(line);
+        i += 2;
+        var rows = [];
+        while (i < lines.length && lines[i].indexOf('|') >= 0 && lines[i].trim()) { rows.push(splitRow(lines[i])); i++; }
+        var th = '<div class="table-wrap"><table><thead><tr>' + head.map(function (c) { return '<th>' + inlineMd(c) + '</th>'; }).join('') + '</tr></thead><tbody>';
+        th += rows.map(function (r) {
+          return '<tr>' + head.map(function (_, idx) { return '<td>' + inlineMd(r[idx] || '') + '</td>'; }).join('') + '</tr>';
+        }).join('');
+        th += '</tbody></table></div>';
+        out.push(th);
+        continue;
+      }
+      // list
+      if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+        var ordered = /^\s*\d+\.\s+/.test(line);
+        var items = [];
+        var j = i;
+        while (j < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[j])) {
+          var content = lines[j].replace(/^\s*([-*]|\d+\.)\s+/, '');
+          var isCheck = /^\[( |x|X)\]\s+/.test(content);
+          var checked = false;
+          if (isCheck) {
+            checked = !/^\[ \]/.test(content);
+            content = content.replace(/^\[( |x|X)\]\s+/, '');
+          }
+          items.push({ html: inlineMd(content), check: isCheck, checked: checked });
+          j++;
+        }
+        var hasCheck = items.some(function (x) { return x.check; });
+        if (hasCheck) {
+          out.push('<ul class="checklist">' + items.map(function (x) {
+            if (x.check) {
+              return '<li class="check-item"><span class="chk' + (x.checked ? ' on' : '') + '" aria-hidden="true">' + (x.checked ? '✓' : '') + '</span><span>' + x.html + '</span></li>';
+            }
+            return '<li class="plain"><span>' + x.html + '</span></li>';
+          }).join('') + '</ul>');
+        } else if (ordered) {
+          out.push('<ol>' + items.map(function (x) { return '<li>' + x.html + '</li>'; }).join('') + '</ol>');
+        } else {
+          out.push('<ul>' + items.map(function (x) { return '<li>' + x.html + '</li>'; }).join('') + '</ul>');
+        }
+        i = j; continue;
+      }
+      // paragraph
+      var para = [];
+      while (i < lines.length && lines[i].trim() &&
+        !/^(#{1,4})\s+/.test(lines[i]) &&
+        !/^\s*>\s?/.test(lines[i]) &&
+        !/^\s*([-*]|\d+\.)\s+/.test(lines[i]) &&
+        !/^```/.test(lines[i].trim()) &&
+        !/^\s*([-*_])\s*\1\s*\1[\s\1]*$/.test(lines[i])) {
+        if (lines[i].indexOf('|') >= 0 && i + 1 < lines.length && isTableSep(lines[i + 1])) break;
+        para.push(inlineMd(lines[i].trim()));
+        i++;
+      }
+      if (para.length) out.push('<p>' + para.join('<br>') + '</p>');
+      else i++;
+    }
+    return out.join('\n');
+  }
+
+  function ctaBoxHtml(cfg) {
+    var cta = (cfg && cfg.cta) || DEFAULT_CONFIG.cta;
+    if (!cta.url) return '';
+    return '<aside class="cta-box" aria-label="관련 안내">' +
+      '<p class="cta-kicker" data-cfg="ctaKicker">' + esc(cta.kicker || '') + '</p>' +
+      '<p class="cta-title" data-cfg="ctaTitle">' + esc(cta.title || '') + '</p>' +
+      '<p class="cta-desc" data-cfg="ctaDesc">' + esc(cta.description || '') + '</p>' +
+      '<a class="cta-btn" data-cfg="ctaButton" href="' + escAttr(cta.url) + '" target="_blank" rel="' + linkRel(cta.url) + '">' + esc(cta.label || '자세히 보기') + ' →</a>' +
+      '<span class="cta-note">※ 외부 광고·제휴 링크를 포함한 안내입니다.</span>' +
+      '</aside>';
+  }
+
+  /* ---------------- 사이트 설정 동적 반영 ---------------- */
+  function applyConfig(cfg) {
+    if (!cfg) return;
+    document.querySelectorAll('[data-cfg="siteTitle"]').forEach(function (el) { el.textContent = cfg.siteTitle || 'MIORAVE'; });
+    document.querySelectorAll('[data-cfg="siteSubtitle"]').forEach(function (el) { el.textContent = cfg.siteSubtitle || ''; });
+    document.querySelectorAll('[data-cfg="siteDescription"]').forEach(function (el) { el.textContent = cfg.siteDescription || ''; });
+
+    // 공지 배너
+    var banner = document.getElementById('noticeBanner');
+    if (banner) {
+      var n = cfg.notice || {};
+      if (n.enabled && String(n.text || '').trim()) {
+        banner.hidden = false;
+        banner.innerHTML = '<div class="notice-inner">' +
+          '<span class="notice-badge">공지</span>' +
+          '<span class="notice-text">' + esc(n.text) + '</span>' +
+          (n.linkUrl ? '<a class="notice-link" href="' + escapeAttr(safeUrl(n.linkUrl)) + '"' + (isExternalUrl(n.linkUrl) ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' + esc(n.linkText || '자세히 보기') + ' →</a>' : '') +
+          '</div>';
+      } else {
+        banner.hidden = true;
+        banner.innerHTML = '';
+      }
+    }
+
+    // 정적 헤더 카테고리 링크(선택)
+    document.querySelectorAll('[data-cfg="categoryTabs"]').forEach(function (el) {
+      var cur = el.getAttribute('data-current') || '';
+      var html = '<a class="cat-tab' + (cur === '' ? ' active' : '') + '" href="/">전체</a>';
+      (cfg.categories || []).forEach(function (c) {
+        html += '<a class="cat-tab' + (cur === c ? ' active' : '') + '" href="/?cat=' + encodeURIComponent(c) + '">' + esc(c) + '</a>';
+      });
+      el.innerHTML = html;
+    });
+
+    // 패밀리 사이트
+    document.querySelectorAll('[data-cfg="familyGrid"]').forEach(function (el) {
+      el.innerHTML = (cfg.familySites || []).map(function (f) {
+        var ext = isExternalUrl(f.url);
+        return '<a class="family-card" href="' + escapeAttr(safeUrl(f.url)) + '"' + (ext ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+          '<span class="f-tag">' + esc(f.tag || '') + '</span>' +
+          '<h3>' + esc(f.name || '') + '</h3>' +
+          '<p>' + esc(f.desc || '') + '</p>' +
+          '<span class="f-host">' + esc(f.host || '') + '</span>' +
+          '<span class="f-go">방문하기 →</span>' +
+          '</a>';
+      }).join('');
+    });
+
+    // CTA
+    var cta = cfg.cta || DEFAULT_CONFIG.cta;
+    document.querySelectorAll('[data-cfg="ctaKicker"]').forEach(function (el) { el.textContent = cta.kicker || ''; });
+    document.querySelectorAll('[data-cfg="ctaTitle"]').forEach(function (el) { el.textContent = cta.title || ''; });
+    document.querySelectorAll('[data-cfg="ctaDesc"]').forEach(function (el) { el.textContent = cta.description || ''; });
+    document.querySelectorAll('[data-cfg="ctaButton"]').forEach(function (el) {
+      if (el.tagName === 'A') {
+        el.href = cta.url || '#';
+        el.setAttribute('target', '_blank');
+        el.setAttribute('rel', linkRel(cta.url));
+        el.textContent = (cta.label || '자세히 보기') + ' →';
+      } else {
+        el.textContent = cta.label || '자세히 보기';
+      }
+    });
+
+    // 문의 이메일
+    document.querySelectorAll('[data-cfg="contactEmail"]').forEach(function (el) {
+      if (el.tagName === 'A') { el.href = 'mailto:' + (cfg.contactEmail || ''); el.textContent = cfg.contactEmail || ''; }
+      else el.textContent = cfg.contactEmail || '';
+    });
+
+    // 홈 <title>
+    var titleEl = document.querySelector('[data-cfg="homeTitle"]');
+    if (titleEl) titleEl.textContent = (cfg.siteTitle || 'MIORAVE') + ' | ' + (cfg.siteSubtitle || '');
+
+    // 메타 description 갱신 (홈)
+    var metaDesc = document.querySelector('meta[name="description"][data-cfg-meta="siteDescription"]');
+    if (metaDesc) metaDesc.setAttribute('content', cfg.siteDescription || '');
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    var s = String(d).slice(0, 10);
+    var parts = s.split('-');
+    if (parts.length !== 3) return s;
+    return parts[0] + '.' + parts[1] + '.' + parts[2];
+  }
+
+  function readTimeOf(post) {
+    if (post && post.readTime) return post.readTime;
+    var text = (post && post.body) || '';
+    return Math.max(1, Math.round(text.replace(/\s/g, '').length / 450));
+  }
+
+  function postHref(post) {
+    if (!post) return '/';
+    return post.hasStaticPage === false ? '/post/?id=' + encodeURIComponent(post.slug) : '/posts/' + encodeURIComponent(post.slug) + '/';
+  }
+
+  window.MIORAVE = {
+    DEFAULT_CONFIG: DEFAULT_CONFIG,
+    fetchConfig: fetchConfig,
+    mergeConfig: mergeConfig,
+    applyConfig: applyConfig,
+    esc: esc,
+    escapeAttr: escapeAttr,
+    safeUrl: safeUrl,
+    linkRel: linkRel,
+    isExternalUrl: isExternalUrl,
+    catClass: catClass,
+    mdToHtml: mdToHtml,
+    ctaBoxHtml: ctaBoxHtml,
+    fmtDate: fmtDate,
+    readTimeOf: readTimeOf,
+    postHref: postHref
+  };
+
+  // URL 복사 버튼 (위임)
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('[data-copy-url]') : null;
+    if (!btn) return;
+    var url = btn.getAttribute('data-copy-url') || location.href;
+    var original = btn.getAttribute('data-label') || btn.textContent;
+    btn.setAttribute('data-label', original);
+    function done() {
+      btn.classList.add('copied');
+      btn.textContent = '✓ 복사됨';
+      setTimeout(function () { btn.classList.remove('copied'); btn.textContent = original; }, 1800);
+    }
+    function fallback() {
+      var t = document.createElement('textarea');
+      t.value = url; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); done(); } catch (err) { window.prompt('URL을 복사하세요', url); }
+      document.body.removeChild(t);
+    }
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(url).then(done).catch(fallback);
+    } else { fallback(); }
+  });
+
+  // 자동 적용 (모든 공개 페이지)
+  if (document.documentElement.hasAttribute('data-miorave-auto-config')) {
+    fetchConfig().then(applyConfig);
+  }
+})();

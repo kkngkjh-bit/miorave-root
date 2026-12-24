@@ -1,149 +1,226 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-miorave-auto-config>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MIORAVE | 생활 정보 포털</title>
-  <meta name="description" content="MIORAVE는 이사·생활·교육·여행·지원제도 등 일상에 필요한 정보를 주제별로 정리한 포털입니다. ONDO 온도, ADGER, 인사이트비츠, DAZOOM, NEXORA 다섯 개 사이트를 한곳에서 안내합니다.">
+  <title data-cfg="homeTitle">MIORAVE | 생활에 필요한 정보를 한곳에서</title>
+  <meta name="description" content="MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다." data-cfg-meta="siteDescription">
   <meta name="google-adsense-account" content="ca-pub-8848891411119519">
-  <meta property="og:title" content="MIORAVE | 생활 정보 포털">
-  <meta property="og:description" content="일상에 필요한 정보를 주제별로 정리한 다섯 개 사이트를 안내합니다.">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://miorave.com/">
   <link rel="canonical" href="https://miorave.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MIORAVE">
+  <meta property="og:title" content="MIORAVE | 생활에 필요한 정보를 한곳에서">
+  <meta property="og:description" content="MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.">
+  <meta property="og:url" content="https://miorave.com/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MIORAVE | 생활에 필요한 정보를 한곳에서">
+  <meta name="twitter:description" content="MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="/assets/style.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8848891411119519" crossorigin="anonymous"></script>
-  <style>
-    :root{
-      --bg:#f6f7f9; --card:#ffffff; --ink:#1c2430; --muted:#5b6675;
-      --line:#e3e7ed; --accent:#2f6bff; --accent-ink:#ffffff;
-    }
-    *{box-sizing:border-box}
-    html,body{margin:0;padding:0}
-    body{
-      font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",Arial,sans-serif;
-      background:var(--bg);color:var(--ink);line-height:1.65;
-    }
-    a{color:inherit}
-    .wrap{max-width:980px;margin:0 auto;padding:0 20px}
-    header.site{
-      background:linear-gradient(135deg,#10244a 0%,#2f6bff 100%);
-      color:#fff;padding:56px 0 48px;
-    }
-    header.site .brand{font-size:14px;letter-spacing:.22em;font-weight:700;opacity:.85;margin:0 0 10px}
-    header.site h1{font-size:34px;line-height:1.25;margin:0 0 12px;font-weight:800}
-    header.site p{margin:0;max-width:680px;font-size:16px;opacity:.92}
-    header.site .en{margin-top:10px;font-size:14px;opacity:.8}
-    main{padding:40px 0 24px}
-    h2.sec{font-size:22px;margin:0 0 6px;font-weight:800}
-    p.sec-sub{margin:0 0 22px;color:var(--muted);font-size:15px}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
-    .card{
-      background:var(--card);border:1px solid var(--line);border-radius:14px;
-      padding:22px 22px 20px;display:flex;flex-direction:column;
-      box-shadow:0 1px 2px rgba(16,36,74,.04);transition:transform .15s ease,box-shadow .15s ease;
-    }
-    .card:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,36,74,.10)}
-    .card .tag{font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.06em;margin-bottom:6px}
-    .card h3{font-size:20px;margin:0 0 8px;font-weight:800}
-    .card p{margin:0 0 16px;color:var(--muted);font-size:14.5px;flex:1}
-    .card .go{
-      display:inline-block;align-self:flex-start;background:var(--accent);color:var(--accent-ink);
-      text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:9px;
-    }
-    .card .go:hover{filter:brightness(.93)}
-    .card .host{font-size:12.5px;color:#8a94a3;margin-top:10px}
-    section.about{margin-top:40px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:26px 26px 22px}
-    section.about h2{font-size:20px;margin:0 0 10px;font-weight:800}
-    section.about p{margin:0 0 10px;font-size:15px;color:#38424f}
-    section.about ul{margin:8px 0 0;padding-left:20px;color:#38424f;font-size:15px}
-    section.about li{margin:4px 0}
-    footer.site{margin-top:36px;border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:13px}
-    footer.site .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
-    footer.site a{color:var(--muted);text-decoration:none}
-    footer.site a:hover{text-decoration:underline}
-    @media (max-width:520px){
-      header.site{padding:40px 0 34px}
-      header.site h1{font-size:27px}
-    }
-  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MIORAVE", "url": "https://miorave.com/", "description": "MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.", "inLanguage": "ko-KR", "potentialAction": {"@type": "SearchAction", "target": {"@type": "EntryPoint", "urlTemplate": "https://miorave.com/?q={search_term_string}"}, "query-input": "required name=search_term_string"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "MIORAVE", "url": "https://miorave.com/", "email": "kkngkjh@gmail.com", "sameAs": ["https://ondo.miorave.com/", "https://adger.miorave.com/", "https://insite.miorave.com/", "https://dazoom.miorave.com/", "https://nexora.miorave.com/"]}</script>
 </head>
 <body>
-  <header class="site">
-    <div class="wrap">
-      <p class="brand">MIORAVE</p>
-      <h1>생활에 필요한 정보를 한곳에서</h1>
-      <p>MIORAVE는 이사·생활·교육·여행·지원제도처럼 일상에서 자주 찾게 되는 주제를 차분히 정리해 전하는 정보 포털입니다. 주제별로 운영되는 다섯 개 사이트를 아래에서 바로 만나보세요.</p>
-      <p class="en">MIORAVE — A Korean lifestyle information portal connecting five topic-based sites.</p>
+<div id="noticeBanner" class="notice-banner" hidden></div>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="logo" href="/" data-cfg="siteTitle">MIORAVE</a>
+    <nav class="cat-tabs" id="catTabs" aria-label="카테고리"><a class="cat-tab active" href="/">전체</a><a class="cat-tab" href="/?cat=%EB%B2%95%EC%A0%95%EC%9D%98%EB%AC%B4%EA%B5%90%EC%9C%A1">법정의무교육</a><a class="cat-tab" href="/?cat=%EC%83%9D%ED%99%9C%EC%A0%95%EB%B3%B4">생활정보</a><a class="cat-tab" href="/?cat=%EC%A7%80%EC%9B%90%EA%B8%88%C2%B7%ED%98%9C%ED%83%9D">지원금·혜택</a></nav>
+    <div class="header-actions">
+      <form class="search-box" id="searchForm" action="/" method="get" role="search">
+        <input type="search" name="q" id="searchInput" placeholder="검색어를 입력하세요" aria-label="글 검색" autocomplete="off">
+        <button type="submit" aria-label="검색">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+        </button>
+      </form>
+      <a class="write-btn" href="/admin/" title="글쓰기 관리자 화면">글쓰기</a>
     </div>
-  </header>
+  </div>
+</header>
+<main>
+  <section class="hero wrap">
+    <p class="hero-kicker">MIORAVE MAGAZINE</p>
+    <h1 data-cfg="siteSubtitle">생활에 필요한 정보를 한곳에서</h1>
+    <p data-cfg="siteDescription">MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.</p>
+  </section>
 
-  <main class="wrap">
-    <section aria-labelledby="sites-title">
-      <h2 class="sec" id="sites-title">MIORAVE 사이트 안내</h2>
-      <p class="sec-sub">각 사이트는 서로 다른 주제를 다루며, 궁금한 주제를 눌러 바로 이동할 수 있습니다.</p>
-      <div class="grid">
-        <article class="card">
-          <div class="tag">이사 · 생활</div>
-          <h3>ONDO 온도</h3>
-          <p>포장이사·용달과 생활 이야기를 다루는 사이트입니다. 이사를 준비할 때 궁금한 질문에 답하는 글을 모았습니다.</p>
-          <a class="go" href="https://ondo.miorave.com/">ONDO 온도 방문하기</a>
-          <div class="host">ondo.miorave.com</div>
-        </article>
-
-        <article class="card">
-          <div class="tag">생활 정보</div>
-          <h3>ADGER</h3>
-          <p>생활에 필요한 정보를 차분하게 정리한 글 아카이브입니다. 주제별로 최신 글을 읽어볼 수 있습니다.</p>
-          <a class="go" href="https://adger.miorave.com/">ADGER 방문하기</a>
-          <div class="host">adger.miorave.com</div>
-        </article>
-
-        <article class="card">
-          <div class="tag">교육 · 생활 · 여행</div>
-          <h3>인사이트비츠</h3>
-          <p>교육·생활·여행 등 다양한 분야에서 필요한 정보를 찾아 읽는 사이트입니다.</p>
-          <a class="go" href="https://insite.miorave.com/">인사이트비츠 방문하기</a>
-          <div class="host">insite.miorave.com</div>
-        </article>
-
-        <article class="card">
-          <div class="tag">생활 · 교육 · 여행</div>
-          <h3>DAZOOM</h3>
-          <p>생활·교육·여행 등 필요한 정보를 주제별로 모아 읽는 사이트입니다.</p>
-          <a class="go" href="https://dazoom.miorave.com/">DAZOOM 방문하기</a>
-          <div class="host">dazoom.miorave.com</div>
-        </article>
-
-        <article class="card">
-          <div class="tag">생활 · 교육 · 비교 · 지원제도</div>
-          <h3>NEXORA</h3>
-          <p>생활·교육·비교·지원제도 등 필요한 정보를 주제별로 정리해 읽는 사이트입니다.</p>
-          <a class="go" href="https://nexora.miorave.com/">NEXORA 방문하기</a>
-          <div class="host">nexora.miorave.com</div>
-        </article>
+  <section class="wrap section" aria-labelledby="latest-title">
+    <div class="section-head">
+      <div>
+        <h2 id="latest-title">최신 글</h2>
+        <p class="sub">법정의무교육·생활정보·지원금 혜택을 차분히 정리한 글을 모았습니다.</p>
       </div>
-    </section>
-
-    <section class="about" aria-labelledby="about-title">
-      <h2 id="about-title">MIORAVE 소개</h2>
-      <p>MIORAVE는 일상에서 자주 마주치는 질문들—이사를 앞두고 무엇을 준비해야 하는지, 생활 속 제도와 지원은 어떻게 확인하는지, 교육과 여행에 필요한 정보는 어디서 찾는지—를 한곳에 모아 안내하는 정보 포털입니다.</p>
-      <p>다섯 개 사이트는 각자의 주제를 깊이 있게 다루며, MIORAVE는 그 입구 역할을 합니다.</p>
-      <ul>
-        <li><strong>ONDO 온도</strong> — 포장이사·용달과 생활 가이드</li>
-        <li><strong>ADGER</strong> — 주제별 생활 정보 아카이브</li>
-        <li><strong>인사이트비츠</strong> — 교육·생활·여행 정보</li>
-        <li><strong>DAZOOM</strong> — 생활·교육·여행 주제별 정보</li>
-        <li><strong>NEXORA</strong> — 생활·교육·비교·지원제도 정보</li>
-      </ul>
-      <p style="margin-top:14px">문의: <a href="mailto:kkngkjh@gmail.com">kkngkjh@gmail.com</a></p>
-    </section>
-  </main>
-
-  <footer class="site">
-    <div class="wrap">
-      <span>© 2026 MIORAVE · miorave.com</span>
-      <span><a href="https://miorave.com/ads.txt">ads.txt</a></span>
+      <div class="result-info" id="resultInfo">불러오는 중…</div>
     </div>
-  </footer>
+    <div class="post-grid" id="postGrid">
+<article class="post-card featured"><a class="card-link" href="/posts/2027-mandatory-education-guide/"><div class="thumb cat-0"><span class="badge-featured">대표 글</span><span class="thumb-cat">법정의무교육</span></div><div class="card-body"><div class="card-meta"><span>2026-12-24</span><span class="dot"></span><span>읽는 시간 10분</span></div><h3 class="card-title">2027년 5대 법정의무교육 총정리: 과태료·시간·대상 한눈에</h3><p class="card-summary">2027년 사업장이 꼭 챙겨야 할 5대 법정의무교육(산업안전보건·성희롱 예방·개인정보·장애인 인식개선·퇴직연금)의 대상, 주기, 시간, 과태료를 한 표로 정리했습니다.</p><div class="card-tags"><span class="tag-chip">#법정의무교육</span><span class="tag-chip">#5대 법정의무교육</span><span class="tag-chip">#산업안전보건교육</span></div></div></a></article><article class="post-card"><a class="card-link" href="/posts/workplace-harassment-education-checklist/"><div class="thumb cat-0"><span class="thumb-cat">법정의무교육</span></div><div class="card-body"><div class="card-meta"><span>2026-12-24</span><span class="dot"></span><span>읽는 시간 6분</span></div><h3 class="card-title">직장 내 성희롱·괴롭힘 예방교육 실무 체크리스트</h3><p class="card-summary">성희롱 예방교육(법정 의무)과 괴롭힘 예방교육(권고)의 차이부터 교육 전·중·후 체크리스트, 증빙 보관, 취업규칙 점검까지 실무 순서대로 정리했습니다.</p><div class="card-tags"><span class="tag-chip">#직장 내 성희롱 예방교육</span><span class="tag-chip">#직장 내 괴롭힘 예방교육</span><span class="tag-chip">#법정의무교육</span></div></div></a></article><article class="post-card"><a class="card-link" href="/posts/privacy-security-education-small-business/"><div class="thumb cat-0"><span class="thumb-cat">법정의무교육</span></div><div class="card-body"><div class="card-meta"><span>2026-12-24</span><span class="dot"></span><span>읽는 시간 6분</span></div><h3 class="card-title">소규모 사업장·카페 개인정보보호교육 꼭 챙겨야 할 기준</h3><p class="card-summary">카페·소상공인도 개인정보를 처리하면 교육 대상입니다. 개인정보 보호법 제28조 기준, 연 1회·회당 1시간 권고, 10분 자체교육 구성과 매장 점검 체크리스트를 정리했습니다.</p><div class="card-tags"><span class="tag-chip">#개인정보보호교육</span><span class="tag-chip">#소상공인 개인정보보호</span><span class="tag-chip">#카페 개인정보</span></div></div></a></article>
+    </div>
+    <noscript><ul><li><a href="/posts/2027-mandatory-education-guide/">2027년 5대 법정의무교육 총정리: 과태료·시간·대상 한눈에</a></li><li><a href="/posts/workplace-harassment-education-checklist/">직장 내 성희롱·괴롭힘 예방교육 실무 체크리스트</a></li><li><a href="/posts/privacy-security-education-small-business/">소규모 사업장·카페 개인정보보호교육 꼭 챙겨야 할 기준</a></li></ul></noscript>
+  </section>
+
+  <section class="wrap family-section" aria-labelledby="family-title">
+    <div class="section-head">
+      <div>
+        <h2 id="family-title">MIORAVE 패밀리 사이트</h2>
+        <p class="sub">주제별로 운영되는 다섯 개 사이트를 함께 만나보세요.</p>
+      </div>
+    </div>
+    <div class="family-grid" data-cfg="familyGrid">
+<a class="family-card" href="https://ondo.miorave.com/" target="_blank" rel="noopener noreferrer">
+  <span class="f-tag">이사 · 생활</span>
+  <h3>ONDO 온도</h3>
+  <p>포장이사·용달과 생활 이야기를 다루는 사이트입니다. 이사를 준비할 때 궁금한 질문에 답하는 글을 모았습니다.</p>
+  <span class="f-host">ondo.miorave.com</span>
+  <span class="f-go">방문하기 →</span>
+</a>
+<a class="family-card" href="https://adger.miorave.com/" target="_blank" rel="noopener noreferrer">
+  <span class="f-tag">생활 정보</span>
+  <h3>ADGER</h3>
+  <p>생활에 필요한 정보를 차분하게 정리한 글 아카이브입니다. 주제별로 최신 글을 읽어볼 수 있습니다.</p>
+  <span class="f-host">adger.miorave.com</span>
+  <span class="f-go">방문하기 →</span>
+</a>
+<a class="family-card" href="https://insite.miorave.com/" target="_blank" rel="noopener noreferrer">
+  <span class="f-tag">교육 · 생활 · 여행</span>
+  <h3>인사이트비츠</h3>
+  <p>교육·생활·여행 등 다양한 분야에서 필요한 정보를 찾아 읽는 사이트입니다.</p>
+  <span class="f-host">insite.miorave.com</span>
+  <span class="f-go">방문하기 →</span>
+</a>
+<a class="family-card" href="https://dazoom.miorave.com/" target="_blank" rel="noopener noreferrer">
+  <span class="f-tag">생활 · 교육 · 여행</span>
+  <h3>DAZOOM</h3>
+  <p>생활·교육·여행 등 필요한 정보를 주제별로 모아 읽는 사이트입니다.</p>
+  <span class="f-host">dazoom.miorave.com</span>
+  <span class="f-go">방문하기 →</span>
+</a>
+<a class="family-card" href="https://nexora.miorave.com/" target="_blank" rel="noopener noreferrer">
+  <span class="f-tag">생활 · 교육 · 비교 · 지원제도</span>
+  <h3>NEXORA</h3>
+  <p>생활·교육·비교·지원제도 등 필요한 정보를 주제별로 정리해 읽는 사이트입니다.</p>
+  <span class="f-host">nexora.miorave.com</span>
+  <span class="f-go">방문하기 →</span>
+</a>
+    </div>
+  </section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-top">
+      <span>© 2026 <span data-cfg="siteTitle">MIORAVE</span> · miorave.com</span>
+      <nav class="footer-links" aria-label="사이트 정보">
+        <a href="/about/">소개</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/contact/">문의</a>
+        <a href="/ads.txt">ads.txt</a>
+      </nav>
+    </div>
+    <p class="footer-note">MIORAVE는 법정의무교육·생활정보·지원금·혜택 등 일상과 사업장에 필요한 정보를 정리해 전하는 정보 매거진입니다. 일부 글에는 제휴·광고 링크가 포함될 수 있으며 본문과 광고는 구분해 표시합니다.<br>문의: <a href="mailto:kkngkjh@gmail.com" data-cfg="contactEmail">kkngkjh@gmail.com</a></p>
+  </div>
+</footer>
+
+<script src="/assets/site.js"></script>
+<script>
+(function () {
+  var M = window.MIORAVE;
+  var state = { cfg: null, posts: [], cat: '전체', q: '' };
+  var params = new URLSearchParams(location.search);
+  state.q = (params.get('q') || '').trim();
+  var initCat = params.get('cat') || '전체';
+  var grid = document.getElementById('postGrid');
+  var resultInfo = document.getElementById('resultInfo');
+  var tabsEl = document.getElementById('catTabs');
+  var searchInput = document.getElementById('searchInput');
+  var searchForm = document.getElementById('searchForm');
+
+  function debounce(fn, ms) { var t; return function () { clearTimeout(t); var a = arguments, c = this; t = setTimeout(function () { fn.apply(c, a); }, ms); }; }
+
+  Promise.all([
+    M.fetchConfig(),
+    fetch('/posts/index.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { posts: [] }; }).catch(function () { return { posts: [] }; })
+  ]).then(function (res) {
+    var cfg = res[0], idx = res[1];
+    state.cfg = cfg;
+    state.posts = Array.isArray(idx) ? idx : (idx.posts || []);
+    state.cat = (initCat === '전체' || cfg.categories.indexOf(initCat) >= 0) ? initCat : '전체';
+    if (searchInput) searchInput.value = state.q;
+    renderTabs();
+    render();
+  });
+
+  function renderTabs() {
+    var cats = ['전체'].concat(state.cfg.categories);
+    tabsEl.innerHTML = cats.map(function (c) {
+      var active = c === state.cat ? ' active' : '';
+      var href = c === '전체' ? '/' : '/?cat=' + encodeURIComponent(c);
+      return '<a class="cat-tab' + active + '" href="' + href + '" data-cat="' + M.escapeAttr(c) + '">' + M.esc(c) + '</a>';
+    }).join('');
+  }
+
+  tabsEl.addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-cat]');
+    if (!a) return;
+    e.preventDefault();
+    state.cat = a.getAttribute('data-cat');
+    var url = state.cat === '전체' ? '/' : '/?cat=' + encodeURIComponent(state.cat);
+    if (state.q) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'q=' + encodeURIComponent(state.q);
+    history.replaceState(null, '', url);
+    renderTabs();
+    render();
+  });
+
+  searchForm.addEventListener('submit', function (e) { e.preventDefault(); });
+  searchInput.addEventListener('input', debounce(function () {
+    state.q = searchInput.value.trim();
+    render();
+  }, 120));
+
+  function matchQuery(p, q) {
+    if (!q) return true;
+    var hay = [p.title, p.summary, p.category, (p.tags || []).join(' ')].join(' ').toLowerCase();
+    return hay.indexOf(q.toLowerCase()) >= 0;
+  }
+
+  function cardHtml(p, featured) {
+    var catIdx = state.cfg.categories.indexOf(p.category);
+    var cls = 'cat-' + (catIdx < 0 ? 0 : catIdx % 6);
+    var href = M.postHref(p);
+    var tags = (p.tags || []).slice(0, 3).map(function (t) { return '<span class="tag-chip">#' + M.esc(t) + '</span>'; }).join('');
+    var catHref = '/?cat=' + encodeURIComponent(p.category || '');
+    return '<article class="post-card' + (featured ? ' featured' : '') + '">' +
+      '<a class="card-link" href="' + href + '">' +
+        '<div class="thumb ' + cls + '">' + (featured ? '<span class="badge-featured">대표 글</span>' : '') +
+          '<span class="thumb-cat">' + M.esc(p.category || '') + '</span></div>' +
+        '<div class="card-body">' +
+          '<div class="card-meta"><span>' + M.fmtDate(p.date) + '</span><span class="dot"></span><span>읽는 시간 ' + (p.readTime || M.readTimeOf(p)) + '분</span></div>' +
+          '<h3 class="card-title">' + M.esc(p.title) + '</h3>' +
+          '<p class="card-summary">' + M.esc(p.summary || '') + '</p>' +
+          (tags ? '<div class="card-tags">' + tags + '</div>' : '') +
+        '</div>' +
+      '</a>' +
+    '</article>';
+  }
+
+  function render() {
+    var list = state.posts.filter(function (p) {
+      return (state.cat === '전체' || p.category === state.cat) && matchQuery(p, state.q);
+    });
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><strong>' + (state.q ? '검색 결과가 없습니다' : '아직 등록된 글이 없습니다') + '</strong>' + (state.q ? '다른 검색어로 찾아보세요.' : '첫 글을 기다리고 있어요.') + '</div>';
+    } else {
+      var showFeatured = state.cat === '전체' && !state.q;
+      var featured = null;
+      if (showFeatured) { for (var i = 0; i < list.length; i++) { if (list[i].featured) { featured = list[i]; break; } } }
+      var html = '';
+      if (featured) html += cardHtml(featured, true);
+      for (var j = 0; j < list.length; j++) { if (list[j] !== featured) html += cardHtml(list[j], false); }
+      grid.innerHTML = html;
+    }
+    resultInfo.textContent = state.q ? "'" + state.q + "' 검색 결과 " + list.length + '개' : '전체 ' + list.length + '개 글';
+  }
+})();
+</script>
 </body>
 </html>
