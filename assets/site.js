@@ -301,6 +301,74 @@
     return (post && post.bodyFormat === 'html') ? sanitizeHtml(body) : mdToHtml(body);
   }
 
+  /* ---------------- 본문 자동 요약(검색 설명) ---------------- */
+  // 본문(마크다운·HTML)에서 태그·마크다운 기호·연속 공백을 걷어내고 깨끗한 평문을 만든다.
+  function stripToPlainText(body, format) {
+    var s = String(body == null ? '' : body);
+    // 코드 블록·스크립트·스타일·주석은 요약에서 제외
+    s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, ' ');
+    s = s.replace(/<style\b[^>]*>[\s\S]*?<\/style\s*>/gi, ' ');
+    s = s.replace(/<!--[\s\S]*?-->/g, ' ');
+    if (format !== 'html') {
+      s = s.replace(/```[\s\S]*?```/g, ' ');
+      s = s.replace(/`([^`]*)`/g, '$1');
+      // 이미지·링크는 글자만 남긴다
+      s = s.replace(/!\[([^\]]*)\]\([^)]*\)/g, '$1');
+      s = s.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
+      // 표 구분선·구분선(---) 줄 제거
+      s = s.replace(/^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$/gm, ' ');
+      s = s.replace(/^\s*([-*_])\s*\1\s*\1[\s\1]*$/gm, ' ');
+      // 줄머리 기호 제거
+      s = s.replace(/^\s{0,3}#{1,6}\s+/gm, '');
+      s = s.replace(/^\s*>\s?/gm, '');
+      s = s.replace(/^\s*[-*+]\s+\[[ xX]\]\s+/gm, '');
+      s = s.replace(/^\s*(?:[-*+]|\d+\.)\s+/gm, '');
+      // 인라인 마크다운 기호 제거
+      s = s.replace(/\*\*([^*]+)\*\*/g, '$1');
+      s = s.replace(/__([^_]+)__/g, '$1');
+      s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1$2');
+      s = s.replace(/~~([^~]+)~~/g, '$1');
+      // 표 파이프
+      s = s.replace(/\|/g, ' ');
+    }
+    // 인라인 서식 태그는 글자 사이에 공백을 넣지 않고 붙이고, 나머지 태그는 공백으로 바꾼다
+    s = s.replace(/<\/?(?:span|strong|b|em|i|u|a|code|small|sup|sub|mark|font)\b[^>]*>/gi, '');
+    s = s.replace(/<br\s*\/?>/gi, ' ');
+    // 남은 HTML 태그 제거
+    s = s.replace(/<[^>]+>/g, ' ');
+    // HTML 엔티티 복원
+    s = s.replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>')
+      .replace(/&quot;/gi, '"').replace(/&#39;/gi, "'").replace(/&#x27;/gi, "'");
+    s = s.replace(/&#(\d+);/g, function (m, n) { var c = parseInt(n, 10); return (c >= 32 && c <= 0x10ffff) ? String.fromCharCode(c) : ' '; });
+    s = s.replace(/&#x([0-9a-f]+);/gi, function (m, n) { var c = parseInt(n, 16); return (c >= 32 && c <= 0x10ffff) ? String.fromCharCode(c) : ' '; });
+    // 연속 공백 정리
+    s = s.replace(/[\s\u00a0]+/g, ' ').trim();
+    return s;
+  }
+  // 앞부분 120~140자의 깔끔한 문장으로 자동 요약한다.
+  function autoSummary(body, format, maxLen) {
+    var max = maxLen || 140, min = 120;
+    var s = stripToPlainText(body, format);
+    if (!s) return '';
+    if (s.length <= max) return s;
+    // 120~140자 구간에 문장 끝(마침표·물음표·느낌표)이 있으면 거기서 자른다.
+    var best = '';
+    for (var i = min - 1; i < max; i++) {
+      var ch = s.charAt(i);
+      if ('.!?。！？'.indexOf(ch) >= 0) {
+        var nx = s.charAt(i + 1);
+        if (!nx || /\s/.test(nx)) best = s.slice(0, i + 1);
+      }
+    }
+    if (best) return best.trim();
+    // 아니면 140자 이내의 마지막 공백에서 자르고 말줄임표를 붙인다.
+    var cut = s.slice(0, max - 1);
+    var sp = cut.lastIndexOf(' ');
+    if (sp >= min) cut = cut.slice(0, sp);
+    cut = cut.replace(/[\s,;:·•\-–—"'“”‘’(\[]+$/, '');
+    return cut + '…';
+  }
+
   /* ---------------- 글별 CTA 수동 입력(override) ---------------- */
   var CTA_FIELDS = ['kicker', 'title', 'description', 'label', 'url'];
   var CTA_FIELD_ALIASES = {
@@ -361,7 +429,6 @@
       '<p class="cta-title" data-cfg="ctaTitle">' + esc(cta.title || '') + '</p>' +
       '<p class="cta-desc" data-cfg="ctaDesc">' + esc(cta.description || '') + '</p>' +
       '<a class="cta-btn" data-cfg="ctaButton" href="' + escapeAttr(href) + '" target="_blank" rel="' + CTA_LINK_REL + '">' + esc(cta.label || '자세히 보기') + ' →</a>' +
-      '<span class="cta-note">※ 외부 광고·제휴 링크를 포함한 안내입니다.</span>' +
       '</aside>';
   }
 
@@ -529,6 +596,8 @@
     sanitizeHtml: sanitizeHtml,
     sanitizeInlineStyle: sanitizeInlineStyle,
     bodyToHtml: bodyToHtml,
+    stripToPlainText: stripToPlainText,
+    autoSummary: autoSummary,
     ctaBoxHtml: ctaBoxHtml,
     resolveCta: resolveCta,
     postCtaOverride: postCtaOverride,
