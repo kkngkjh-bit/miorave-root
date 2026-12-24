@@ -97,9 +97,65 @@
 
   function escapeAttr(s) { return esc(s).replace(/\n/g, ' '); }
 
+  /* ---------------- 인라인 글자 서식(span) 보존 ---------------- */
+  // 편집기 서식 바에서 넣는 안전한 인라인 스타일 속성만 통과시킨다.
+  var SAFE_INLINE_STYLE_PROPS = {
+    'font-family': 1, 'font-size': 1, 'color': 1,
+    'background-color': 1, 'padding': 1, 'border-radius': 1
+  };
+  function sanitizeInlineStyle(style) {
+    var kept = [];
+    String(style == null ? '' : style).split(';').forEach(function (decl) {
+      var idx = decl.indexOf(':');
+      if (idx < 0) return;
+      var prop = decl.slice(0, idx).trim().toLowerCase();
+      var val = decl.slice(idx + 1).trim();
+      if (!SAFE_INLINE_STYLE_PROPS[prop]) return;
+      if (!val || /url\s*\(|expression\s*\(|javascript\s*:|[<>{}]|\\/i.test(val)) return;
+      kept.push(prop + ':' + val);
+    });
+    return kept.length ? kept.join(';') + ';' : '';
+  }
+  // 마크다운 본문의 <span style="...">...</span>을 토큰으로 잠시 빼두어 escape되지 않게 한다.
+  function protectInlineSpans(text, tokens) {
+    var raw = String(text == null ? '' : text);
+    var re = /<\s*(\/?)\s*span\b([^>]*)>/gi;
+    var out = '';
+    var last = 0;
+    var depth = 0;
+    var m;
+    while ((m = re.exec(raw))) {
+      out += raw.slice(last, m.index);
+      last = re.lastIndex;
+      if (m[1]) {
+        // 여는 span이 있을 때만 닫는 태그를 살린다 (짝이 안 맞으면 글자 그대로 escape)
+        if (depth > 0) {
+          depth--;
+          tokens.push('</span>');
+          out += '\uE000' + (tokens.length - 1) + '\uE001';
+        } else {
+          out += m[0];
+        }
+        continue;
+      }
+      var sm = /^\s*style\s*=\s*"([^"]*)"\s*$/i.exec(m[2] || '');
+      var safeStyle = sm ? sanitizeInlineStyle(sm[1]) : '';
+      if (safeStyle) {
+        depth++;
+        tokens.push('<span style="' + safeStyle.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '">');
+        out += '\uE000' + (tokens.length - 1) + '\uE001';
+      } else {
+        out += m[0];
+      }
+    }
+    out += raw.slice(last);
+    return out;
+  }
+
   /* ---------------- Markdown → HTML ---------------- */
   function inlineMd(text) {
-    var s = esc(text);
+    var tokens = [];
+    var s = esc(protectInlineSpans(text, tokens));
     s = s.replace(/`([^`]+)`/g, function (m, c) { return '<code>' + c + '</code>'; });
     s = s.replace(/\[([^\]]+)\]\(((?:https?:\/\/|mailto:|\/)[^\s)]+)\)/g, function (m, label, url) {
       var ext = /^https?:\/\//i.test(url);
@@ -108,6 +164,7 @@
     });
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
     s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/\uE000(\d+)\uE001/g, function (m, i) { return tokens[Number(i)] || ''; });
     return s;
   }
 
@@ -230,6 +287,10 @@
     s = s.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
     // javascript: URL 무력화
     s = s.replace(/(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '$1=$2#$2');
+    // style 안의 위험한 CSS 표현만 제거 — 글자 서식(span의 font-family·font-size·color·background-color·padding·border-radius)은 그대로 유지
+    s = s.replace(/\sstyle\s*=\s*(?:"[^"]*"|'[^']*')/gi, function (m) {
+      return m.replace(/url\s*\([^)]*\)/gi, 'none').replace(/expression\s*\(/gi, '').replace(/javascript\s*:/gi, '');
+    });
     return s;
   }
 
@@ -361,6 +422,7 @@
     catClass: catClass,
     mdToHtml: mdToHtml,
     sanitizeHtml: sanitizeHtml,
+    sanitizeInlineStyle: sanitizeInlineStyle,
     bodyToHtml: bodyToHtml,
     ctaBoxHtml: ctaBoxHtml,
     fmtDate: fmtDate,
