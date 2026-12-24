@@ -107,6 +107,20 @@
     .toolbar{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
     .toolbar button{border:1px solid var(--line);background:var(--surface-2);border-radius:7px;padding:5px 9px;font-size:12.5px;font-weight:700;color:var(--sub);cursor:pointer}
     .toolbar button:hover{background:var(--line);color:var(--ink)}
+    .mode-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .mode-toggle{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;flex:0 0 auto}
+    .mode-btn{border:0;background:transparent;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800;color:var(--sub);cursor:pointer;white-space:nowrap}
+    .mode-btn:hover{color:var(--ink)}
+    .mode-btn.active{background:var(--brand);color:#fff;box-shadow:0 2px 6px rgba(3,199,90,.25)}
+    .mode-btn[data-mode="html"].active{background:var(--blue);box-shadow:0 2px 6px rgba(49,130,246,.25)}
+    .mode-hint{font-size:12px;color:var(--muted);font-weight:600;line-height:1.5}
+    #htmlToolbar button{border-color:#c7dcfb;background:var(--blue-soft);color:#1b5cbe}
+    #htmlToolbar button:hover{background:#d8e8fd;color:#154a99}
+    .preview-body .summary-box{margin:0 0 18px;padding:16px 18px;border:1px solid #c7dcfb;border-left:5px solid var(--blue);background:#f5f9ff;border-radius:12px}
+    .preview-body .summary-box-title{margin:0 0 6px;font-weight:800;color:#154a99}
+    .preview-body .summary-box ul,.preview-body .summary-box ol{margin:0;padding-left:20px}
+    .preview-body img{max-width:100%;height:auto;border-radius:12px;margin:0 0 14px}
+    .preview-body blockquote{margin:0 0 14px;padding:12px 16px;border-left:4px solid var(--brand);background:var(--surface-2);border-radius:0 10px 10px 0}
     #postBody{min-height:480px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Malgun Gothic",monospace;font-size:13.5px;line-height:1.7}
     .preview-pane{min-height:480px;max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:18px 20px;background:var(--surface-2)}
     .preview-body .prose{font-size:15px;line-height:1.8}
@@ -224,7 +238,7 @@
     <div class="panel-head">
       <div>
         <h1>글쓰기</h1>
-        <p class="desc">제목·본문을 쓰고 발행하면 <code>posts/data/글.json</code>, 정적 페이지, 홈 목록, 사이트맵이 한 번에 올라갑니다.</p>
+        <p class="desc">제목·본문을 쓰고 발행하면 <code>posts/data/글.json</code>, 정적 페이지, 홈 목록, 사이트맵, RSS가 한 번에 올라갑니다.</p>
       </div>
       <div class="panel-actions">
         <button type="button" class="btn ghost sm" id="btnNewPost">＋ 새 글 작성</button>
@@ -282,7 +296,14 @@
     </div>
 
     <div class="card">
-      <div class="card-title"><span class="num">2</span>본문 에디터 <span class="card-sub">마크다운 서식 · 오른쪽(아래)에 실시간 미리보기</span></div>
+      <div class="card-title"><span class="num">2</span>본문 에디터 <span class="card-sub">마크다운 · HTML 모드 · 오른쪽(아래)에 실시간 미리보기</span></div>
+      <div class="mode-bar">
+        <div class="mode-toggle" role="tablist" aria-label="본문 입력 모드">
+          <button type="button" class="mode-btn active" id="modeMdBtn" data-mode="markdown" role="tab" aria-selected="true">📝 마크다운</button>
+          <button type="button" class="mode-btn" id="modeHtmlBtn" data-mode="html" role="tab" aria-selected="false">&lt;/&gt; HTML</button>
+        </div>
+        <span class="mode-hint" id="modeHint">마크다운 문법으로 작성합니다. HTML 모드에서는 태그를 그대로 입력·붙여넣을 수 있습니다.</span>
+      </div>
       <div class="editor-grid">
         <div class="editor-pane">
           <div class="toolbar" id="mdToolbar" role="toolbar" aria-label="서식 도구">
@@ -296,7 +317,16 @@
             <button type="button" data-md="link" title="링크">🔗 링크</button>
             <button type="button" data-md="hr" title="구분선">― 구분선</button>
           </div>
-          <div class="pane-label"><span>본문 (Markdown)</span><span id="bodyCount" style="font-weight:600">0자</span></div>
+          <div class="toolbar" id="htmlToolbar" role="toolbar" aria-label="HTML 스니펫" hidden>
+            <button type="button" data-html="h2" title="소제목 (&lt;h2&gt;)">H2 소제목</button>
+            <button type="button" data-html="h3" title="작은 소제목 (&lt;h3&gt;)">H3 소제목</button>
+            <button type="button" data-html="table" title="표 (&lt;table&gt;)">▦ 표</button>
+            <button type="button" data-html="link" title="버튼/링크 (&lt;a&gt;)">🔗 버튼/링크</button>
+            <button type="button" data-html="summary" title="요약박스">📌 요약박스</button>
+            <button type="button" data-html="img" title="이미지 (&lt;img&gt;)">🖼 이미지</button>
+            <button type="button" data-html="quote" title="인용구 (&lt;blockquote&gt;)">❝ 인용구</button>
+          </div>
+          <div class="pane-label"><span id="bodyModeLabel">본문 (Markdown)</span><span id="bodyCount" style="font-weight:600">0자</span></div>
           <textarea id="postBody" placeholder="## 소제목&#10;&#10;본문을 작성하세요. **굵게**는 별표 두 개로 감쌉니다.&#10;&#10;| 구분 | 내용 |&#10;| --- | --- |&#10;| 항목 | 값 |&#10;&#10;- [ ] 체크리스트 항목"></textarea>
         </div>
         <div class="editor-pane">
@@ -322,7 +352,7 @@
       </div>
       <div class="publish-lock" id="publishLockHint" hidden>🔒 GitHub 토큰이 연결되지 않아 발행이 잠겨 있습니다. <a id="gotoSettingsLink" role="button" tabindex="0">사이트 설정에서 토큰 연결 →</a></div>
       <ul class="save-steps">
-        <li><strong>GitHub에 발행</strong>: 토큰 연결 후 누르면 <code>gh-pages</code>와 <code>main</code> 두 브랜치에 <code>posts/data/{슬러그}.json</code>, <code>posts/{슬러그}/index.html</code>, <code>posts/index.json</code>, <code>sitemap.xml</code>이 함께 저장됩니다. 약 1분 뒤 <code>miorave.com</code>에 반영됩니다.</li>
+        <li><strong>GitHub에 발행</strong>: 토큰 연결 후 누르면 <code>gh-pages</code>와 <code>main</code> 두 브랜치에 <code>posts/data/{슬러그}.json</code>, <code>posts/{슬러그}/index.html</code>, <code>posts/index.json</code>, <code>sitemap.xml</code>, <code>rss.xml</code>이 함께 저장됩니다. 약 1분 뒤 <code>miorave.com</code>에 반영됩니다.</li>
         <li><strong>토큰 없이</strong>: JSON/HTML 복사·다운로드 버튼으로 파일을 받아 올슨(메인)에게 전달하면 바로 올려드립니다.</li>
       </ul>
       <div class="status-box" id="publishStatus">아직 발행한 내용이 없습니다. 글을 작성하고 <strong>🚀 GitHub에 발행</strong>을 눌러주세요.</div>
@@ -511,6 +541,7 @@
     busy: false,
     manageFilter: '전체',
     manageQuery: '',
+    bodyFormat: 'markdown',
     previewTimer: null
   };
 
@@ -705,6 +736,7 @@
     refreshCategorySelect();
     state.slugTouched = false;
     state.readTimeTouched = false;
+    setBodyFormat('markdown');
     updateSummaryCount();
     onBodyChanged();
   }
@@ -731,13 +763,35 @@
   function updatePreview() {
     var el = $('previewBody');
     var body = $('postBody').value;
-    var html = M.mdToHtml(body);
-    if ($('postCta').checked) html += M.ctaBoxHtml(state.cfg);
     if (!body.trim()) {
       el.innerHTML = '<div class="preview-empty">본문을 입력하면 여기에 바로 표시됩니다.</div>';
       return;
     }
+    var html = state.bodyFormat === 'html' ? M.sanitizeHtml(body) : M.mdToHtml(body);
+    if ($('postCta').checked) html += M.ctaBoxHtml(state.cfg);
     el.innerHTML = html;
+  }
+
+  /* ---- 본문 모드: 마크다운 ↔ HTML ---- */
+  var BODY_PLACEHOLDERS = {
+    markdown: '## 소제목\n\n본문을 작성하세요. **굵게**는 별표 두 개로 감쌉니다.\n\n| 구분 | 내용 |\n| --- | --- |\n| 항목 | 값 |\n\n- [ ] 체크리스트 항목',
+    html: '<div class="summary-box">\n  <p class="summary-box-title">📌 한눈에 요약</p>\n  <ul>\n    <li>핵심 내용을 입력하세요.</li>\n  </ul>\n</div>\n\n<h2>소제목</h2>\n<p>본문을 HTML로 작성하세요.</p>\n\n<div class="table-wrap">\n  <table>\n    <thead><tr><th>구분</th><th>내용</th></tr></thead>\n    <tbody>\n      <tr><td>항목 1</td><td>내용</td></tr>\n    </tbody>\n  </table>\n</div>'
+  };
+  function setBodyFormat(fmt) {
+    state.bodyFormat = fmt === 'html' ? 'html' : 'markdown';
+    var isHtml = state.bodyFormat === 'html';
+    $('mdToolbar').hidden = isHtml;
+    $('htmlToolbar').hidden = !isHtml;
+    $('modeMdBtn').classList.toggle('active', !isHtml);
+    $('modeHtmlBtn').classList.toggle('active', isHtml);
+    $('modeMdBtn').setAttribute('aria-selected', isHtml ? 'false' : 'true');
+    $('modeHtmlBtn').setAttribute('aria-selected', isHtml ? 'true' : 'false');
+    $('bodyModeLabel').textContent = isHtml ? '본문 (HTML)' : '본문 (Markdown)';
+    $('modeHint').textContent = isHtml
+      ? 'HTML 모드: <div>·<h2>·<table>·<style> 등 raw HTML을 그대로 입력/붙여넣을 수 있습니다. <script>는 저장·미리보기 시 제거됩니다.'
+      : '마크다운 문법으로 작성합니다. HTML 모드에서는 태그를 그대로 입력·붙여넣을 수 있습니다.';
+    $('postBody').placeholder = BODY_PLACEHOLDERS[state.bodyFormat];
+    updatePreview();
   }
 
   /* ---- 마크다운 서식 도구 ---- */
@@ -790,6 +844,19 @@
     }
   }
 
+  /* ---- HTML 스니펫 도구 ---- */
+  function applyHtml(kind) {
+    switch (kind) {
+      case 'h2': insertText('\n<h2>', '</h2>\n', '소제목을 입력하세요'); break;
+      case 'h3': insertText('\n<h3>', '</h3>\n', '작은 소제목을 입력하세요'); break;
+      case 'table': insertText('\n<div class="table-wrap">\n  <table>\n    <thead>\n      <tr><th>구분</th><th>내용</th></tr>\n    </thead>\n    <tbody>\n      <tr><td>항목 1</td><td>내용을 입력하세요</td></tr>\n      <tr><td>항목 2</td><td>내용을 입력하세요</td></tr>\n    </tbody>\n  </table>\n</div>\n', '', ''); break;
+      case 'link': insertText('<a href="https://example.com" target="_blank" rel="noopener">', '</a>', '링크 텍스트'); break;
+      case 'summary': insertText('\n<div class="summary-box">\n  <p class="summary-box-title">📌 한눈에 요약</p>\n  <ul>\n    <li>', '</li>\n    <li>핵심 내용을 입력하세요.</li>\n  </ul>\n</div>\n', '핵심 내용을 입력하세요'); break;
+      case 'img': insertText('<img src="https://example.com/image.jpg" alt="', '" loading="lazy">', '이미지 설명'); break;
+      case 'quote': insertText('\n<blockquote>\n  <p>', '</p>\n</blockquote>\n', '인용구 내용'); break;
+    }
+  }
+
   function collectPost() {
     var title = $('postTitle').value.trim();
     var slug = $('postSlug').value.trim().toLowerCase();
@@ -816,6 +883,7 @@
       tags: tags,
       cta: $('postCta').checked,
       hasStaticPage: true,
+      bodyFormat: state.bodyFormat === 'html' ? 'html' : 'markdown',
       body: body + '\n'
     };
   }
@@ -903,7 +971,7 @@
     };
     var tagsHtml = (post.tags || []).map(function (t) { return '<span class="tag-chip">#' + M.esc(t) + '</span>'; }).join('');
     var ctaHtml = post.cta === false ? '' : '\n' + M.ctaBoxHtml(cfg);
-    var bodyHtml = M.mdToHtml(post.body || '');
+    var bodyHtml = M.bodyToHtml(post);
     var rt = post.readTime || estimateReadTime(post.body);
     var ldScript1 = JSON.stringify(ld).replace(/</g, '\\u003c');
     var ldScript2 = JSON.stringify(ldBread).replace(/</g, '\\u003c');
@@ -976,6 +1044,59 @@
     return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + '</urlset>\n';
   }
 
+  /* ---------------- RSS 2.0 생성 ---------------- */
+  var RSS_DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var RSS_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function rssPad(n) { return String(n).padStart(2, '0'); }
+  function rssXmlEsc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+  }
+  function rssPubDate(dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr || '');
+    var now = new Date(Date.now() + 9 * 3600 * 1000);
+    var y = m ? +m[1] : now.getUTCFullYear();
+    var mo = m ? +m[2] : (now.getUTCMonth() + 1);
+    var da = m ? +m[3] : now.getUTCDate();
+    var wd = new Date(Date.UTC(y, mo - 1, da)).getUTCDay();
+    return RSS_DAYS[wd] + ', ' + rssPad(da) + ' ' + RSS_MONTHS[mo - 1] + ' ' + y + ' 00:00:00 +0900';
+  }
+  function rssNowKst() {
+    var n = new Date(Date.now() + 9 * 3600 * 1000);
+    return RSS_DAYS[n.getUTCDay()] + ', ' + rssPad(n.getUTCDate()) + ' ' + RSS_MONTHS[n.getUTCMonth()] + ' ' + n.getUTCFullYear() + ' ' + rssPad(n.getUTCHours()) + ':' + rssPad(n.getUTCMinutes()) + ':' + rssPad(n.getUTCSeconds()) + ' +0900';
+  }
+  function buildRss(posts) {
+    var cfg = state.cfg || M.DEFAULT_CONFIG;
+    var list = posts || [];
+    var items = list.map(function (p) {
+      var cats = [];
+      [p.category].concat(p.tags || []).forEach(function (c) {
+        c = String(c || '').trim();
+        if (c && cats.indexOf(c) < 0) cats.push(c);
+      });
+      var link = 'https://miorave.com/posts/' + encodeURIComponent(p.slug) + '/';
+      return '    <item>\n' +
+        '      <title>' + rssXmlEsc(p.title) + '</title>\n' +
+        '      <link>' + link + '</link>\n' +
+        '      <guid isPermaLink="true">' + link + '</guid>\n' +
+        '      <pubDate>' + rssPubDate(p.date) + '</pubDate>\n' +
+        '      <description>' + rssXmlEsc(p.summary || '') + '</description>\n' +
+        cats.map(function (c) { return '      <category>' + rssXmlEsc(c) + '</category>\n'; }).join('') +
+        '    </item>\n';
+    }).join('');
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n' +
+      '  <channel>\n' +
+      '    <title>' + rssXmlEsc(cfg.siteTitle || 'MIORAVE') + '</title>\n' +
+      '    <link>https://miorave.com/</link>\n' +
+      '    <description>' + rssXmlEsc(cfg.siteDescription || '') + '</description>\n' +
+      '    <language>ko</language>\n' +
+      '    <lastBuildDate>' + rssNowKst() + '</lastBuildDate>\n' +
+      '    <atom:link href="https://miorave.com/rss.xml" rel="self" type="application/rss+xml" />\n' +
+      items +
+      '  </channel>\n' +
+      '</rss>\n';
+  }
+
   /* ---------------- 발행 / 삭제 ---------------- */
   function updateEditBanner() {
     var b = $('editBanner');
@@ -1038,6 +1159,10 @@
             return getFile(branch, 'sitemap.xml');
           }).then(function (smFile) {
             return putFile(branch, 'sitemap.xml', buildSitemap(idx.posts), 'sitemap: ' + post.slug, smFile && smFile.sha);
+          }).then(function () {
+            return getFile(branch, 'rss.xml');
+          }).then(function (rssFile) {
+            return putFile(branch, 'rss.xml', buildRss(idx.posts), 'rss: ' + post.slug, rssFile && rssFile.sha);
           });
         });
       });
@@ -1068,7 +1193,7 @@
     if (!state.token || !state.gh) { toast('삭제는 GitHub 토큰 연결이 필요합니다.', 'warn'); switchTab('settings'); return; }
     var post = null;
     for (var i = 0; i < state.posts.length; i++) if (state.posts[i].slug === slug) post = state.posts[i];
-    if (!confirm('「' + (post ? post.title : slug) + '」 글을 정말 삭제할까요?\n\nGitHub 저장소(gh-pages·main)에서 JSON·정적 페이지·목록·사이트맵이 함께 삭제됩니다. 되돌릴 수 없습니다.')) return;
+    if (!confirm('「' + (post ? post.title : slug) + '」 글을 정말 삭제할까요?\n\nGitHub 저장소(gh-pages·main)에서 JSON·정적 페이지·목록·사이트맵·rss.xml이 함께 삭제됩니다. 되돌릴 수 없습니다.')) return;
     state.busy = true;
     refreshActionLocks();
     var gi = ghInfo();
@@ -1094,6 +1219,10 @@
             return getFile(branch, 'sitemap.xml');
           }).then(function (smFile) {
             return putFile(branch, 'sitemap.xml', buildSitemap(idx.posts), 'delete sitemap: ' + slug, smFile && smFile.sha);
+          }).then(function () {
+            return getFile(branch, 'rss.xml');
+          }).then(function (rssFile) {
+            return putFile(branch, 'rss.xml', buildRss(idx.posts), 'delete rss: ' + slug, rssFile && rssFile.sha);
           });
         });
       });
@@ -1206,6 +1335,7 @@
         $('postTags').value = (post.tags || []).join(', ');
         $('postBody').value = post.body || '';
         $('postCta').checked = post.cta !== false;
+        setBodyFormat(post.bodyFormat === 'html' ? 'html' : 'markdown');
         state.editing = { originalSlug: slug, hasStaticPage: post.hasStaticPage !== false };
         state.slugTouched = true;
         state.readTimeTouched = true;
@@ -1442,6 +1572,12 @@
       var btn = e.target.closest('button[data-md]');
       if (btn) applyMd(btn.getAttribute('data-md'));
     });
+    $('htmlToolbar').addEventListener('click', function (e) {
+      var btn = e.target.closest('button[data-html]');
+      if (btn) applyHtml(btn.getAttribute('data-html'));
+    });
+    $('modeMdBtn').addEventListener('click', function () { if (state.bodyFormat !== 'markdown') setBodyFormat('markdown'); });
+    $('modeHtmlBtn').addEventListener('click', function () { if (state.bodyFormat !== 'html') setBodyFormat('html'); });
     $('btnPublish').addEventListener('click', publishPost);
     $('btnCopyJson').addEventListener('click', function () { copyOrDownload('json'); });
     $('btnDownloadJson').addEventListener('click', function () { copyOrDownload('download-json'); });

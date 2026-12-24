@@ -220,6 +220,24 @@
     return out.join('\n');
   }
 
+  /* ---------------- HTML 본문 정리 (HTML 모드) ---------------- */
+  function sanitizeHtml(html) {
+    var s = String(html == null ? '' : html);
+    // <script> 블록·태그 제거 (여러 줄 포함)
+    s = s.replace(/<script\b[^>]*>[\s\S]*?<\/script\s*>/gi, '');
+    s = s.replace(/<\/?script\b[^>]*>/gi, '');
+    // 인라인 이벤트 핸들러(onclick 등) 제거
+    s = s.replace(/\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '');
+    // javascript: URL 무력화
+    s = s.replace(/(href|src)\s*=\s*(["'])\s*javascript:[\s\S]*?\2/gi, '$1=$2#$2');
+    return s;
+  }
+
+  function bodyToHtml(post) {
+    var body = (post && post.body) || '';
+    return (post && post.bodyFormat === 'html') ? sanitizeHtml(body) : mdToHtml(body);
+  }
+
   function ctaBoxHtml(cfg) {
     var cta = (cfg && cfg.cta) || DEFAULT_CONFIG.cta;
     if (!cta.url) return '';
@@ -342,6 +360,8 @@
     isExternalUrl: isExternalUrl,
     catClass: catClass,
     mdToHtml: mdToHtml,
+    sanitizeHtml: sanitizeHtml,
+    bodyToHtml: bodyToHtml,
     ctaBoxHtml: ctaBoxHtml,
     fmtDate: fmtDate,
     readTimeOf: readTimeOf,
