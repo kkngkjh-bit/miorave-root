@@ -1178,7 +1178,8 @@
     el.className = 'row-status';
     el.textContent = '확인 중…';
     var checks = [];
-    checks.push(fetch('/post/?id=' + encodeURIComponent(slug), { cache: 'no-store' }).then(function (r) { return '동적 ' + (r.ok ? '✓ 200' : '✗ ' + r.status); }).catch(function () { return '동적 ✗ 오류'; }));
+    checks.push(fetch('/post/?id=' + encodeURIComponent(slug), { cache: 'no-store' }).then(function (r) { return '뷰어 ' + (r.ok ? '✓ 200' : '✗ ' + r.status); }).catch(function () { return '뷰어 ✗ 오류'; }));
+    checks.push(fetch('/posts/data/' + encodeURIComponent(slug) + '.json', { cache: 'no-store' }).then(function (r) { return 'JSON ' + (r.ok ? '✓ 200' : '✗ ' + r.status); }).catch(function () { return 'JSON ✗ 오류'; }));
     if (isStatic) checks.push(fetch('/posts/' + encodeURIComponent(slug) + '/', { cache: 'no-store' }).then(function (r) { return '정적 ' + (r.ok ? '✓ 200' : '✗ ' + r.status); }).catch(function () { return '정적 ✗ 오류'; }));
     Promise.all(checks).then(function (res) {
       var bad = res.some(function (x) { return x.indexOf('✗') >= 0; });
