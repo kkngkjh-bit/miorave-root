@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>MIORAVE 관리자 · 글쓰기 스튜디오</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <style>
     :root{
@@ -116,6 +122,27 @@
     .mode-hint{font-size:12px;color:var(--muted);font-weight:600;line-height:1.5}
     #htmlToolbar button{border-color:#c7dcfb;background:var(--blue-soft);color:#1b5cbe}
     #htmlToolbar button:hover{background:#d8e8fd;color:#154a99}
+
+    /* 글자 서식 바 (글씨체·크기·글자색·형광펜) — 마크다운·HTML 두 모드 공통으로 항상 표시 */
+    .style-bar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:9px 12px;margin-bottom:10px}
+    .sb-item{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+    .sb-label{font-size:12px;font-weight:800;color:var(--sub);white-space:nowrap}
+    .style-bar select{width:auto;max-width:220px;padding:5px 8px;font-size:12.5px;border-radius:8px;background:#fff}
+    .sb-apply{border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:5px 9px;font-size:12px;font-weight:800;color:var(--sub);cursor:pointer;white-space:nowrap}
+    .sb-apply:hover{background:var(--line);color:var(--ink)}
+    .sb-swatches{display:inline-flex;align-items:center;gap:4px}
+    .sb-chip{width:20px;height:20px;border-radius:6px;border:1px solid rgba(25,31,40,.18);padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+    .sb-chip:hover{transform:scale(1.12)}
+    .sb-color{width:32px;height:28px;padding:2px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer}
+    .sb-divider{width:1px;height:22px;background:var(--line-2);flex:0 0 auto}
+    .sb-hint{flex-basis:100%;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.45}
+
+    /* PC·모바일 공통 안전 규칙: 본문 모드 전환 토글·HTML 툴바·서식 바는 어떤 해상도에서도 숨기지 않는다 */
+    #modeBar,.style-bar{display:flex;visibility:visible;opacity:1}
+    .mode-toggle{display:inline-flex;border-color:var(--line-2)}
+    .mode-btn{display:inline-flex;align-items:center;justify-content:center;line-height:1.2}
+    #htmlToolbar:not([hidden]){display:flex}
+    #mdToolbar:not([hidden]){display:flex}
     .preview-body .summary-box{margin:0 0 18px;padding:16px 18px;border:1px solid #c7dcfb;border-left:5px solid var(--blue);background:#f5f9ff;border-radius:12px}
     .preview-body .summary-box-title{margin:0 0 6px;font-weight:800;color:#154a99}
     .preview-body .summary-box ul,.preview-body .summary-box ol{margin:0;padding-left:20px}
@@ -297,12 +324,71 @@
 
     <div class="card">
       <div class="card-title"><span class="num">2</span>본문 에디터 <span class="card-sub">마크다운 · HTML 모드 · 오른쪽(아래)에 실시간 미리보기</span></div>
-      <div class="mode-bar">
+      <div class="mode-bar" id="modeBar">
         <div class="mode-toggle" role="tablist" aria-label="본문 입력 모드">
           <button type="button" class="mode-btn active" id="modeMdBtn" data-mode="markdown" role="tab" aria-selected="true">📝 마크다운</button>
           <button type="button" class="mode-btn" id="modeHtmlBtn" data-mode="html" role="tab" aria-selected="false">&lt;/&gt; HTML</button>
         </div>
         <span class="mode-hint" id="modeHint">마크다운 문법으로 작성합니다. HTML 모드에서는 태그를 그대로 입력·붙여넣을 수 있습니다.</span>
+      </div>
+      <div class="style-bar" id="styleBar" role="toolbar" aria-label="글자 서식 바 (글씨체·크기·글자색·형광펜)">
+        <div class="sb-item">
+          <label class="sb-label" for="fontFamilySel">글씨체</label>
+          <select id="fontFamilySel" title="글씨체(폰트)">
+            <option value="'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif">기본 (Pretendard)</option>
+            <option value="'Noto Sans KR', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif">고딕 (Noto Sans KR)</option>
+            <option value="'Noto Serif KR', 'Nanum Myeongjo', 'Apple SD Gothic Neo', Batang, Georgia, serif">명조 (Noto Serif KR)</option>
+            <option value="system-ui, -apple-system, 'Segoe UI', Roboto, 'Malgun Gothic', Arial, sans-serif">시스템 기본 (sans-serif)</option>
+            <option value="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace">고정폭 (monospace)</option>
+          </select>
+          <button type="button" class="sb-apply" id="fontFamilyApplyBtn" title="선택한 글자에 글씨체 적용">적용</button>
+        </div>
+        <span class="sb-divider" aria-hidden="true"></span>
+        <div class="sb-item">
+          <label class="sb-label" for="fontSizeSel">크기</label>
+          <select id="fontSizeSel" title="글자 크기">
+            <option value="">기본</option>
+            <option value="12px">12px</option>
+            <option value="14px">14px</option>
+            <option value="15px">15px</option>
+            <option value="16px">16px</option>
+            <option value="18px">18px</option>
+            <option value="20px">20px</option>
+            <option value="22px">22px</option>
+            <option value="24px">24px</option>
+            <option value="28px">28px</option>
+            <option value="32px">32px</option>
+          </select>
+          <button type="button" class="sb-apply" id="fontSizeApplyBtn" title="선택한 글자에 크기 적용">적용</button>
+        </div>
+        <span class="sb-divider" aria-hidden="true"></span>
+        <div class="sb-item">
+          <span class="sb-label">글자색</span>
+          <span class="sb-swatches" id="textColorChips" role="group" aria-label="빠른 글자색">
+            <button type="button" class="sb-chip" data-color="#111827" style="background:#111827" title="검정 #111827" aria-label="검정"></button>
+            <button type="button" class="sb-chip" data-color="#6b7280" style="background:#6b7280" title="회색 #6b7280" aria-label="회색"></button>
+            <button type="button" class="sb-chip" data-color="#dc2626" style="background:#dc2626" title="빨강 #dc2626" aria-label="빨강"></button>
+            <button type="button" class="sb-chip" data-color="#ea580c" style="background:#ea580c" title="주황 #ea580c" aria-label="주황"></button>
+            <button type="button" class="sb-chip" data-color="#16a34a" style="background:#16a34a" title="초록 #16a34a" aria-label="초록"></button>
+            <button type="button" class="sb-chip" data-color="#2563eb" style="background:#2563eb" title="파랑 #2563eb" aria-label="파랑"></button>
+            <button type="button" class="sb-chip" data-color="#7c3aed" style="background:#7c3aed" title="보라 #7c3aed" aria-label="보라"></button>
+          </span>
+          <input type="color" id="textColorInput" class="sb-color" value="#dc2626" title="글자색 직접 선택" aria-label="글자색 직접 선택">
+        </div>
+        <span class="sb-divider" aria-hidden="true"></span>
+        <div class="sb-item">
+          <span class="sb-label">형광펜</span>
+          <span class="sb-swatches" id="hlColorChips" role="group" aria-label="빠른 형광펜 색">
+            <button type="button" class="sb-chip" data-color="#fef08a" style="background:#fef08a" title="노랑 #fef08a" aria-label="노랑"></button>
+            <button type="button" class="sb-chip" data-color="#bbf7d0" style="background:#bbf7d0" title="연두 #bbf7d0" aria-label="연두"></button>
+            <button type="button" class="sb-chip" data-color="#bae6fd" style="background:#bae6fd" title="하늘 #bae6fd" aria-label="하늘"></button>
+            <button type="button" class="sb-chip" data-color="#fbcfe8" style="background:#fbcfe8" title="분홍 #fbcfe8" aria-label="분홍"></button>
+            <button type="button" class="sb-chip" data-color="#ddd6fe" style="background:#ddd6fe" title="연보라 #ddd6fe" aria-label="연보라"></button>
+            <button type="button" class="sb-chip" data-color="#e5e7eb" style="background:#e5e7eb" title="연회색 #e5e7eb" aria-label="연회색"></button>
+          </span>
+          <input type="color" id="hlColorInput" class="sb-color" value="#fef08a" title="형광펜 색 직접 선택" aria-label="형광펜 색 직접 선택">
+        </div>
+        <span class="sb-hint">본문에서 글자를 선택한 뒤 적용하세요. 선택 없이 적용하면 "텍스트" 자리표시자가 들어가고 그 안이 자동 선택됩니다. (마크다운·HTML 모드 공통)</span>
       </div>
       <div class="editor-grid">
         <div class="editor-pane">
@@ -521,7 +607,7 @@
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="/assets/site.js"></script>
+<script src="/assets/site.js?v=20261224-style2"></script>
 <script>
 (function () {
   'use strict';
@@ -826,6 +912,77 @@
     }
     onBodyChanged();
   }
+  /* ---- 글자 서식 바 (폰트·크기·색·형광펜) ---- */
+  function wrapStyleSpan(styleDecl, placeholder) {
+    var ta = $('postBody');
+    var s = ta.selectionStart, e = ta.selectionEnd;
+    var val = ta.value;
+    var sel = val.slice(s, e);
+    var usedPlaceholder = false;
+    if (!sel) { sel = placeholder || '텍스트'; usedPlaceholder = true; }
+    var open = '<span style="' + styleDecl + '">';
+    var close = '</span>';
+    var MD_LINE_PREFIX = /^(\s*(?:(?:#{1,6}\s+)|(?:-\s\[[ xX]\]\s+)|(?:[-*+]\s+)|(?:\d+\.\s+)|(?:>\s?))?)/;
+    if (sel.indexOf('\n') >= 0) {
+      // 여러 줄 선택: 마크다운은 줄 단위로 인라인 처리되므로 줄마다 따로 감싼다.
+      var inserted = sel.split('\n').map(function (line) {
+        var m = line.match(MD_LINE_PREFIX);
+        var prefix = m ? m[1] : '';
+        var body = line.slice(prefix.length);
+        var trail = (body.match(/\s*$/) || [''])[0];
+        var core = body.slice(0, body.length - trail.length);
+        if (!core) return line;
+        return prefix + open + core + close + trail;
+      }).join('\n');
+      ta.value = val.slice(0, s) + inserted + val.slice(e);
+      ta.focus();
+      ta.setSelectionRange(s, s + inserted.length);
+    } else {
+      // 한 줄: 선택이 줄 맨 앞에서 시작하면 마크다운 줄 접두사(#, -, >, 1. 등)는 밖에 둔다.
+      var prefix = '';
+      if (s === val.lastIndexOf('\n', s - 1) + 1) {
+        var pm = sel.match(MD_LINE_PREFIX);
+        if (pm && pm[1]) prefix = pm[1];
+      }
+      var inner = sel.slice(prefix.length);
+      ta.value = val.slice(0, s) + prefix + open + inner + close + val.slice(e);
+      ta.focus();
+      var innerStart = s + prefix.length + open.length;
+      ta.setSelectionRange(innerStart, innerStart + inner.length);
+    }
+    onBodyChanged();
+    return usedPlaceholder;
+  }
+  function styleAppliedToast(ph, msg) {
+    toast(ph ? '서식 자리표시자("텍스트")를 넣었습니다. 내용을 입력하세요.' : msg, 'ok');
+  }
+  function applyFontFamily() {
+    var v = $('fontFamilySel').value;
+    if (!v) { toast('적용할 글씨체를 선택해 주세요.', 'warn'); return; }
+    styleAppliedToast(wrapStyleSpan('font-family:' + v + ';', '텍스트'), '선택한 글자에 글씨체를 적용했습니다.');
+  }
+  function applyFontSize() {
+    var v = $('fontSizeSel').value;
+    if (!v) { toast('적용할 글자 크기를 선택해 주세요. (예: 20px)', 'warn'); return; }
+    styleAppliedToast(wrapStyleSpan('font-size:' + v + ';', '텍스트'), '선택한 글자에 크기(' + v + ')를 적용했습니다.');
+  }
+  function normalizeHex(v, fallback) {
+    var s = String(v || '').trim().toLowerCase();
+    if (/^#[0-9a-f]{6}$/.test(s)) return s;
+    if (/^#[0-9a-f]{3}$/.test(s)) return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+    return fallback;
+  }
+  function applyTextColor(hex) {
+    var c = normalizeHex(hex, '#111827');
+    $('textColorInput').value = c;
+    styleAppliedToast(wrapStyleSpan('color:' + c + ';', '텍스트'), '선택한 글자에 글자색(' + c + ')을 적용했습니다.');
+  }
+  function applyHighlightColor(hex) {
+    var c = normalizeHex(hex, '#fef08a');
+    $('hlColorInput').value = c;
+    styleAppliedToast(wrapStyleSpan('background-color:' + c + ';padding:0 3px;border-radius:3px;', '텍스트'), '선택한 글자에 형광펜(' + c + ')을 칠했습니다.');
+  }
+
   function applyMd(kind) {
     var snippets = {
       table: '\n| 구분 | 내용 |\n| --- | --- |\n| 항목 1 | 내용을 입력하세요 |\n| 항목 2 | 내용을 입력하세요 |\n\n',
@@ -995,8 +1152,11 @@
       '  <meta property="article:published_time" content="' + post.date + '">\n' +
       '  <meta property="article:modified_time" content="' + (post.updated || post.date) + '">\n' +
       '  <meta property="article:section" content="' + M.escapeAttr(post.category) + '">\n' +
+      '  <link rel="preconnect" href="https://fonts.googleapis.com">\n' +
+      '  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
+      '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&family=Noto+Serif+KR:wght@400;700&display=swap">\n' +
       '  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">\n' +
-      '  <link rel="stylesheet" href="/assets/style.css">\n' +
+      '  <link rel="stylesheet" href="/assets/style.css?v=20261224-style2">\n' +
       '  <script async src="https://pagead2.googlesyndication.com/pagead/js/' + 'ads' + 'bygoogle.js?client=ca-pub-8848891411119519" crossorigin="anonymous"><\/script>\n' +
       '  <script type="application/ld+json">' + ldScript1 + '<\/script>\n' +
       '  <script type="application/ld+json">' + ldScript2 + '<\/script>\n' +
@@ -1029,7 +1189,7 @@
       '  </article>\n' +
       '  <nav class="prevnext" aria-label="이전 글·다음 글">\n  ' + pn(prevPost, '← 이전 글', 'pn-prev') + '\n  ' + pn(nextPost, '다음 글 →', 'pn-next') + '\n</nav>\n' +
       '</div>\n' + jsFooter(cfg) + '\n' +
-      '<script src="/assets/site.js"><\/script>\n' +
+      '<script src="/assets/site.js?v=20261224-style2"><\/script>\n' +
       '</body>\n</html>\n';
   }
   function buildSitemap(posts) {
@@ -1578,6 +1738,19 @@
     });
     $('modeMdBtn').addEventListener('click', function () { if (state.bodyFormat !== 'markdown') setBodyFormat('markdown'); });
     $('modeHtmlBtn').addEventListener('click', function () { if (state.bodyFormat !== 'html') setBodyFormat('html'); });
+    // 글자 서식 바 (글씨체·크기·글자색·형광펜)
+    $('fontFamilyApplyBtn').addEventListener('click', applyFontFamily);
+    $('fontSizeApplyBtn').addEventListener('click', applyFontSize);
+    $('textColorChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-color]');
+      if (b) applyTextColor(b.getAttribute('data-color'));
+    });
+    $('textColorInput').addEventListener('change', function () { applyTextColor(this.value); });
+    $('hlColorChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-color]');
+      if (b) applyHighlightColor(b.getAttribute('data-color'));
+    });
+    $('hlColorInput').addEventListener('change', function () { applyHighlightColor(this.value); });
     $('btnPublish').addEventListener('click', publishPost);
     $('btnCopyJson').addEventListener('click', function () { copyOrDownload('json'); });
     $('btnDownloadJson').addEventListener('click', function () { copyOrDownload('download-json'); });
