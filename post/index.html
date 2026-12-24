@@ -124,7 +124,7 @@
       'inLanguage': 'ko-KR'
     });
     var catUrl = '/?cat=' + encodeURIComponent(post.category || '');
-    var bodyHtml = M.mdToHtml(post.body || '');
+    var bodyHtml = M.bodyToHtml(post);
     var cta = post.cta === false ? '' : M.ctaBoxHtml(cfg);
     var tags = (post.tags || []).map(function (t) { return '<span class="tag-chip">#' + M.esc(t) + '</span>'; }).join('');
     var rt = post.readTime || M.readTimeOf(post);
