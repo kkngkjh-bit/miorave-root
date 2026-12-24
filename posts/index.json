@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T14:19:58+09:00",
+  "updated": "2026-12-24T06:09:29.106Z",
   "posts": [
     {
       "slug": "2027-mandatory-education-guide",
@@ -59,6 +59,27 @@
         "법정의무교육"
       ],
       "cta": true,
+      "hasStaticPage": true
+    },
+    {
+      "slug": "post-20261224-eg5k",
+      "title": "가정집 청소대행 어플 하루 방문청소 예약 가사도우미 2시간 비용",
+      "category": "법정의무교육",
+      "summary": "가정집 청소대행 어플 하루 방문청소 예약 가사도우미 2시간 비용",
+      "date": "2026-12-24",
+      "updated": "2026-12-24",
+      "author": "MIORAVE 편집부",
+      "readTime": 3,
+      "featured": false,
+      "tags": [
+        "#가정집청소대행",
+        "방문청소예약",
+        "가사도우미비용",
+        "집청소어플",
+        "하루청소",
+        "미소청소"
+      ],
+      "cta": false,
       "hasStaticPage": true
     }
   ]
