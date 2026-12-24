@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-24T06:09:29.106Z",
+  "updated": "2026-12-24T14:22:40.312Z",
   "posts": [
     {
       "slug": "2027-mandatory-education-guide",
@@ -78,6 +78,25 @@
         "집청소어플",
         "하루청소",
         "미소청소"
+      ],
+      "cta": false,
+      "hasStaticPage": true
+    },
+    {
+      "slug": "5",
+      "title": "산업안전보건교육 비대면 실시간교육 인정 기준과 시간",
+      "category": "법정의무교육",
+      "summary": "산업안전보건교육은 집체·현장·인터넷 원격·비대면 실시간교육도 인정됩니다. 관리감독자 기준을 정리합니다.",
+      "date": "2026-12-24",
+      "updated": "2026-12-24",
+      "author": "MIORAVE 편집부",
+      "featured": false,
+      "tags": [
+        "산업안전보건교육",
+        "비대면실시간교육",
+        "인터넷원격교육",
+        "관리감독자교육",
+        "스마트위드평생교육원"
       ],
       "cta": false,
       "hasStaticPage": true
