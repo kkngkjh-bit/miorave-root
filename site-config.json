@@ -1,7 +1,7 @@
 {
   "siteTitle": "MIORAVE",
   "siteSubtitle": "생활에 필요한 정보를 한곳에서",
-  "siteDescription": "MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 차분히 정리해 전하는 정보 매거진입니다.",
+  "siteDescription": "MIORAVE는 법정의무교육·생활정보·지원금·혜택처럼 일상과 사업장에 필요한 정보를 꼼꼼히 모아 전하는 정보 매거진입니다.",
   "notice": {
     "enabled": false,
     "text": "",
@@ -31,7 +31,7 @@
     {
       "name": "ADGER",
       "tag": "생활 정보",
-      "desc": "생활에 필요한 정보를 차분하게 정리한 글 아카이브입니다. 주제별로 최신 글을 읽어볼 수 있습니다.",
+      "desc": "생활에 필요한 정보를 꼼꼼히 모은 글 아카이브입니다. 주제별로 최신 글을 읽어볼 수 있습니다.",
       "url": "https://adger.miorave.com/",
       "host": "adger.miorave.com"
     },
